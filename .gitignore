@@ -1,0 +1,4 @@
+.venv
+00*.py
+purgador*
+.env
