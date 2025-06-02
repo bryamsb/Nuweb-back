@@ -1,17 +1,16 @@
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
+from rest_framework.permissions import AllowAny
 
-from apps.core.permissions.role_permission import *
+
 from apps.testimony.api.serializers.testimony_serializers import TestimonySerializer
 from apps.testimony.models import Testimony
 
 
 class TestimonyAPIView(APIView):
+    permission_classes = [AllowAny]
     serializer_class = TestimonySerializer
-
-    permission_classes = [IsAuthenticatedOrReadOnly, RolePermission, IsRoleAreaOwner, PositionPermission]
 
     def get_object(self, pk):
         try:

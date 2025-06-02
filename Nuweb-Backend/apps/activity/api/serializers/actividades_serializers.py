@@ -1,19 +1,15 @@
 from rest_framework import serializers
 
 from apps.activity.models import *
-from apps.core.validators import validate_image_file
 
 
 class SponsorSerializer(serializers.Serializer):
     name = serializers.CharField()
-    logo = serializers.ImageField(validators=[validate_image_file])
+    logo = serializers.URLField()
 
 class ActivitySerializer(serializers.ModelSerializer):
     social_network = serializers.JSONField(write_only=True, required=False)
     sponsors = SponsorSerializer(many=True, required=False)
-
-    image = serializers.ImageField(validators=[validate_image_file])
-
 
     class Meta:
         model = Activity

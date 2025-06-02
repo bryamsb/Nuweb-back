@@ -3,23 +3,20 @@ from django.db import models
 
 
 class CustomUser(AbstractUser):
-    # Definir las posiciones disponibles en el sistema
-    POSITION_CHOICES = (
-        ('director', 'Director'),
-        ('subdirector', 'Subdirector'),
-        ('asesor', 'Asesor'),
-        ('fantasmon', 'Fantasmon'),
+    # Definir los roles disponibles en el sistema
+    ROLE_CHOICES = (
+        ('admin', 'Admin'),
+        ('proyectos', 'Proyectos'),
+        ('academica', 'Academica'),
+        ('marketing', 'Marketing'),
+        ('gth', 'GTH'),
+        ('relaciones-publicas', 'Relaciones Públicas'),
+        ('logistica-y-finanzas', 'Logistica y finanzas'),
     )
 
     role = models.CharField(
         max_length=50,
-        blank=True,
-        null=True
-    )
-
-    role_position = models.CharField(
-        max_length=50,
-        choices=POSITION_CHOICES,
+        choices=ROLE_CHOICES,
         blank=True,
         null=True
     )
@@ -39,23 +36,16 @@ class CustomUser(AbstractUser):
 
     # Mapeo de roles a áreas centralizado
     ROLE_AREA_MAPPING = {
-        'sistemas': 'Sistemas',
-        'industrial': 'Industrial',
-        'pmo': 'PMO',
-        'investigacion': 'Investigación',
+        'proyectos': 'PMO',
+        'academica': 'Academica',
         'marketing': 'Marketing',
         'gth': 'GTH',
-        'relaciones_publicas': 'Relaciones Públicas',
-        'finanzas': 'Finanzas',
+        'relaciones-publicas': 'RRPP',
+        'logistica-y-finanzas': 'LYF',
     }
 
     def get_area_name_by_role(self):
         """
         Retorna el nombre del área asociada al rol.
         """
-        return self.ROLE_AREA_MAPPING.get(self.role)
-
-
-    class Meta:
-        verbose_name = "Usuario"
-        verbose_name_plural = "Usuarios"
+        return self.ROLE_AREA_MAPPING.get(self.role.lower()) if self.role else None

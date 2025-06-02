@@ -166,3 +166,9 @@ class SynergyViewSet(BaseViewSet):
 
         # Asignar el área a la sinergia y guardar
         serializer.save(area=area)
+
+
+
+class SynergyImageViewSet(BaseViewSet):
+    serializer_class = SynergyImageSerializer
+    model = SynergyImage

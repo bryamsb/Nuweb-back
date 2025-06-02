@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
 from apps.area.models import *
-from apps.core.validators import validate_image_file
 
 
 class SubAreaSerializer(serializers.ModelSerializer):
@@ -12,9 +11,6 @@ class SubAreaSerializer(serializers.ModelSerializer):
 class AreaSerializer(serializers.ModelSerializer):
     # Incluir el campo 'sub_area_area' que puede ser una lista de subáreas, opcional
     sub_area_area = SubAreaSerializer(many=True, required=False)
-
-    image = serializers.ImageField(validators=[validate_image_file])
-
 
     class Meta:
         model = Area
@@ -61,9 +57,6 @@ class AreaSerializer(serializers.ModelSerializer):
 class MemberSerializer(serializers.ModelSerializer):
     # Campo anidado para las subáreas
     sub_area = SubAreaSerializer(many=True, required=False)
-
-    photo = serializers.ImageField(validators=[validate_image_file])
-
 
     class Meta:
         model = Member
@@ -142,3 +135,10 @@ class SynergySerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         return super().create(validated_data)
+
+
+
+class SynergyImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SynergyImage
+        exclude = ('created_date', 'modified_date', 'state')
