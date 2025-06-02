@@ -1,24 +1,12 @@
 from rest_framework import serializers
 from apps.users.models import CustomUser  # Importa tu modelo CustomUser
 
+
 # Serializador de registro de usuario
 class UserSerializer(serializers.ModelSerializer):
-    # Definir los roles disponibles en el sistema
-    ROLE_CHOICES = (
-        ('admin', 'Admin'),
-        ('sistemas', 'Sistemas'),
-        ('industrial', 'Industrial'),
-        ('pmo', 'PMO'),
-        ('investigacion', 'Investigación'),
-        ('marketing', 'Marketing'),
-        ('gth', 'GTH'),
-        ('relaciones_publicas', 'Relaciones Públicas'),
-        ('finanzas', 'Finanzas'),
-    )
-
     class Meta:
         model = CustomUser
-        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'password','role_position']
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'password']
         extra_kwargs = {'password': {'write_only': True}}
 
     def validate_role(self, value):
@@ -29,7 +17,7 @@ class UserSerializer(serializers.ModelSerializer):
         user = request.user if request else None  # Obtener el usuario actual
 
         # Validar que el rol exista en las opciones permitidas
-        valid_roles = dict(UserSerializer.ROLE_CHOICES).keys()
+        valid_roles = dict(CustomUser.ROLE_CHOICES).keys()
         if value not in valid_roles:
             raise serializers.ValidationError(f"'{value}' no es un rol válido. Opciones: {list(valid_roles)}")
 
@@ -69,3 +57,5 @@ class UserSerializer(serializers.ModelSerializer):
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField()
     password = serializers.CharField()
+
+

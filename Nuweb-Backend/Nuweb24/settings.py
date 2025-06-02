@@ -1,8 +1,5 @@
-import os
 from datetime import timedelta
 from pathlib import Path
-
-from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -41,10 +38,10 @@ CUSTOM_APPS = [
 
 # Aplicaciones de terceros
 THIRD_PARTY_APPS = [
+    "corsheaders",
     "rest_framework",
     "rest_framework.authtoken",
     "drf_yasg",
-    "corsheaders",
     'django_extensions',
 ]
 
@@ -63,7 +60,7 @@ REST_FRAMEWORK = {
 
 # Personalizacion de expiración de los tokens
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
     'ROTATE_REFRESH_TOKENS': False,
     'BLACKLIST_AFTER_ROTATION': True,
@@ -101,6 +98,7 @@ UI_PROTECTION_MIDDLEWARE = [
 
 # Middlewares personalizados para funcionalidades específicas
 CUSTOM_MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware", 
     'apps.core.middleware.token_revocation_middleware.TokenRevocationMiddleware',  # Bloquea tokens revocados en todas las vistas protegidas
 ]
 
@@ -152,11 +150,19 @@ USE_I18N = True
 USE_TZ = True
 
 CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True  # Permite el uso de cookies y autenticación
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:4200",  # URL del frontend Angular
+    "http://127.0.0.1:4200",
+]
+
+CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
+CORS_ALLOW_HEADERS = ["authorization", "content-type", "accept", "x-csrftoken", "x-requested-with"]
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'Nuweb24',         # Nombre de tu core de datos
+        'NAME': 'nuweb24',         # Nombre de tu core de datos
         'USER': 'postgres',        # Usuario de la core de datos
         'PASSWORD': 'admin',       # Contraseña del usuario
         'HOST': 'localhost',       # O la dirección IP de tu servidor de core de datos
@@ -180,48 +186,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Configuración de archivos estáticos
 STATIC_URL = 'static/'
-
-# Configuración de archivos multimedia
-MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media/')
 
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-
-# Contact us
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = config('EMAIL_HOST_USER') # Remitente
-EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
-
-
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER  # Dirección de correo que se usará como "De"
-
-
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'handlers': {
-        'file': {
-            'level': 'ERROR',
-            'class': 'logging.FileHandler',
-            'filename': 'error.log',
-        },
-    },
-    'loggers': {
-        'django': {
-            'handlers': ['file'],
-            'level': 'ERROR',
-            'propagate': True,
-        },
-    },
-}
-
-# reCAPTCHA
-RECAPTCHA_PUBLIC_KEY = config('RECAPTCHA_PUBLIC_KEY')
-RECAPTCHA_PRIVATE_KEY = config('RECAPTCHA_PRIVATE_KEY')

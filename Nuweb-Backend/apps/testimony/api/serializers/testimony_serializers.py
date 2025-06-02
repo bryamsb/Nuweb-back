@@ -11,7 +11,6 @@ class TestimonySerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         return {
             'name': instance.name,
-            'last_name': instance.last_name,
             'testimony': instance.testimony,
             'date': instance.date,
             'social_network': {
