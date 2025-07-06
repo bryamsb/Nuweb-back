@@ -6,7 +6,7 @@ from apps.socialnetwork.models import SocialNetwork
 
 class Area(AuditableModel):
     name = models.CharField(max_length=100, primary_key=True)
-    image = models.ImageField(upload_to='area_images/', null=True, blank=True)
+    image = models.URLField(null=True, blank=True)
     mission = models.TextField(null=True, blank=True)
     vision = models.TextField(null=True, blank=True)
     goal = models.TextField(null=True, blank=True)
@@ -46,11 +46,12 @@ class Synergy(AuditableModel):
         verbose_name = 'Synergy'
 
 
+
 class SynergyImage(AuditableModel):
-    metting_image = models.ImageField(upload_to='synergy_images/', null=True, blank=True)
-    integration_image = models.ImageField(upload_to='synergy_images/', null=True, blank=True)
-    participation_image = models.ImageField(upload_to='synergy_images/', null=True, blank=True)
-    synergy = models.ForeignKey(Synergy, on_delete=models.CASCADE)
+    metting_image = models.URLField(null=True, blank=True)
+    integration_image = models.URLField(null=True, blank=True)
+    participation_image = models.URLField(null=True, blank=True)
+    id_synergy = models.ForeignKey(Synergy, on_delete=models.CASCADE)
 
 
 class Member(AuditableModel):
@@ -65,7 +66,7 @@ class Member(AuditableModel):
     position = models.CharField(max_length=100, choices=POSITION_CHOICES, default='director')
     info = models.CharField(max_length=100)
     area = models.ManyToManyField('Area')
-    photo = models.ImageField(upload_to='member_images/', null=True, blank=True)
+    photo = models.URLField(null=True, blank=True)
     sub_area = models.ManyToManyField('SubArea', blank=True)
 
     def __str__(self):

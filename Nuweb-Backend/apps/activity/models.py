@@ -8,7 +8,7 @@ from apps.socialnetwork.models import SocialNetwork
 # Sponsors
 class Sponsor(AuditableModel):
     name = models.CharField(max_length=100)
-    logo = models.ImageField(upload_to='sponsor_images/', null=True, blank=True)
+    logo = models.URLField(null=True, blank=True)
 
     def __str__(self):
         return self.name
@@ -24,7 +24,7 @@ class Activity(AuditableModel):
     sponsors = models.ManyToManyField('Sponsor', blank=True)
     social_network = models.ForeignKey(SocialNetwork, on_delete=models.CASCADE, blank=True, null=True)
     area = models.ForeignKey(Area, on_delete=models.CASCADE, related_name='activity_area')
-    image = models.ImageField(upload_to='activity_images/', null=True, blank=True)
+    image = models.URLField(null=True, blank=True)
     is_event = models.BooleanField(default=True)
 
     def __str__(self):

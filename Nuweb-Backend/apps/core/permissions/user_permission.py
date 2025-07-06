@@ -7,47 +7,41 @@ class IsOwnProfileOrAdmin(permissions.BasePermission):
     """
 
     def has_object_permission(self, request, view, obj):
-        # Admin tiene permiso completo
+        # Si el usuario es admin (verificando el campo `role`)
         if request.user.role == 'admin':
             return True
 
-        # Permitir al usuario modificar su propio perfil
+        # Si el usuario está editando su propio perfil, permite la modificación
         if request.user == obj:
             return True
 
-        # Denegar acceso en cualquier otro caso
+        # De lo contrario, denegar el acceso
         return False
 
 
 class UserRolePermission(permissions.BasePermission):
     """
-    Permiso específico para la vista CustomUser:
+    Permiso específico para la vista CustomUser.
     - Admin: Acceso completo.
     - Usuarios: Solo pueden ver y modificar su propio perfil.
     """
 
     def has_permission(self, request, view):
-        """
-        Verifica permisos basados en la acción de la vista.
-        """
-        # Verificar si la vista pertenece a UserViewSet
+        # Si estamos en la vista de CustomUser (esto es redundante pero explícito)
         from apps.users.api.views.user_management import UserViewSet
-
-        if not isinstance(view, UserViewSet):
-            return True  # Si no es UserViewSet, permitir acceso por defecto
-
-        user = request.user
-        if not user or not user.is_authenticated:
+        if isinstance(view, UserViewSet):
+            if view.action == 'list':
+                # Solo el admin puede ver la lista de usuarios
+                return request.user and request.user.is_authenticated and request.user.role == 'admin'
+            if view.action == 'retrieve':
+                # Admin puede ver cualquier perfil, pero el usuario solo su propio perfil
+                return request.user and request.user.is_authenticated and (
+                    request.user.role == 'admin' or request.user == view.get_object()
+                )
+            if view.action == 'destroy':
+                # Admin puede eliminar cualquier usuario, pero un usuario solo puede eliminar su cuenta
+                return request.user and request.user.is_authenticated and (
+                    request.user.role == 'admin' or request.user == view.get_object()
+                )
             return False
-
-        if view.action == 'list':
-            # Solo admin puede listar usuarios
-            return user.role == 'admin'
-
-        if view.action in ['retrieve', 'destroy']:
-            # Admin puede realizar cualquier acción
-            # Usuarios solo pueden acceder o eliminar su propio perfil
-            return user.role == 'admin' or user == view.get_object()
-
-        # Denegar acceso para cualquier otra acción
-        return False
+        return True
