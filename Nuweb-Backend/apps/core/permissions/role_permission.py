@@ -2,7 +2,6 @@ from rest_framework import permissions
 from rest_framework.exceptions import PermissionDenied
 
 from apps.area.models import Area
-from apps.users.models import CustomUser
 
 
 class RolePermission(permissions.BasePermission):
@@ -16,21 +15,25 @@ class RolePermission(permissions.BasePermission):
     def has_permission(self, request, view):
         # Permitir acceso sin autenticación para métodos seguros (GET, HEAD, OPTIONS)
         if request.method in permissions.SAFE_METHODS:
-            return True
+            return True  # Permitir lectura en otros endpoints sin restricciones
 
         # Bloquear métodos inseguros si no está autenticado
         if not request.user or not request.user.is_authenticated:
             return False
 
-        # Acceso completo para admin
+        # Admin tiene acceso completo a métodos inseguros
         if request.user.role == 'admin':
             return True
 
-        # Acceso para 'areas' en métodos inseguros (POST, PUT, DELETE)
-        if request.user.role in CustomUser.ROLE_AREA_MAPPING and request.method in ['POST', 'PUT', 'DELETE']:
+
+
+        # Permitir a los usuarios con rol 'sistemas' realizar métodos inseguros (POST, PUT, DELETE)
+        if request.user.role == 'sistemas':
             return True
 
-        # Denegar acceso a otros roles para métodos inseguros
+
+
+        # Denegar acceso a los demás roles
         return False
 
 
@@ -45,22 +48,23 @@ class IsRoleAreaOwner(permissions.BasePermission):
         if request.method in permissions.SAFE_METHODS:
             return True
 
-        user = request.user
-
         # Verificar si el usuario está autenticado
+        user = request.user
         if not user.is_authenticated:
-            return False
+            return False  # Bloquear métodos inseguros si no está autenticado
 
         # Si el usuario es admin, permitir todas las acciones
         if user.role == 'admin':
             return True
 
-        # Si el rol es una de las areas, permitir POST, PUT y DELETE
-        if user.role in CustomUser.ROLE_AREA_MAPPING and request.method in ['POST', 'PUT', 'DELETE']:
+        # Si el rol es sistemas, permitir POST sin restricciones
+        if user.role == 'sistemas' and request.method in ['POST', 'PUT', 'DELETE']:
             return True
 
         # Obtener el nombre del área según el rol del usuario
         area_name = user.get_area_name_by_role()
+
+        # Verificar si el rol tiene un área asignada
         if not area_name:
             return False
 
@@ -70,29 +74,25 @@ class IsRoleAreaOwner(permissions.BasePermission):
 
         # Para PUT y PATCH, permitir solo si el área corresponde
         if request.method in ['PUT', 'PATCH']:
-            return self._check_area_permission(view, area_name)
+            area = view.get_object()
+            # Verificar si es el modelo Area o no
+            if isinstance(area, Area):
+                if area.name != area_name:
+                    raise PermissionDenied("No tienes permiso para editar este modelo Area.")
+            else:
+                if area.area != area_name:
+                    raise PermissionDenied("No tienes permiso para editar este modelo.")
 
         # Permitir eliminar objetos de otros modelos si el área corresponde
-        if request.method == 'DELETE' and user.role != 'admin':
-            return self._check_area_permission(view, area_name)
+        if request.method == 'DELETE' and request.user.role != 'admin':
+            area = view.get_object()
+            if isinstance(area, Area):
+                raise PermissionDenied("No tienes permiso para eliminar el modelo Area.")
+            if area.name != area_name:
+                raise PermissionDenied("No tienes permiso para eliminar este objeto.")
 
         # Bloquear cualquier otro método no contemplado
         return False
-
-    def _check_area_permission(self, view, area_name):
-        """
-        Verifica si el área del objeto es la misma que la asignada al rol del usuario.
-        """
-        area = view.get_object()
-
-        if isinstance(area, Area):
-            if area.name != area_name:
-                raise PermissionDenied("No tienes permiso para editar este modelo Area.")
-        else:
-            if area.area != area_name:
-                raise PermissionDenied("No tienes permiso para editar este modelo.")
-
-        return True
 
     def has_object_permission(self, request, view, obj):
         """
@@ -102,59 +102,32 @@ class IsRoleAreaOwner(permissions.BasePermission):
         if request.method in permissions.SAFE_METHODS:
             return True
 
-        user = request.user
-
         # Permitir todo si el usuario es admin
-        if user.role == 'admin':
+        if request.user.role == 'admin':
             return True
 
-        # Permitir POST, PUT y DELETE si el rol es sistemas
-        if user.role in CustomUser.ROLE_AREA_MAPPING and request.method in ['POST', 'PUT', 'DELETE']:
+        # Permitir POST si el rol es sistemas
+        if request.user.role == 'sistemas' and request.method in ['POST', 'PUT', 'DELETE']:
             return True
 
         # Bloquear DELETE en el modelo Area (excepto admin)
         if request.method == 'DELETE' and isinstance(obj, Area):
             raise PermissionDenied("No tienes permiso para eliminar el modelo Area.")
 
-        # Verificar si el área del objeto coincide con el rol del usuario
-        return self._check_area_permission(view, user.get_area_name_by_role())
+        # Permitir PUT/PATCH solo si el área del objeto coincide con el rol del usuario
+        user = request.user
+        area_name = user.get_area_name_by_role()
 
-class PositionPermission(permissions.BasePermission):
-    def has_permission(self, request, view):
-        # Permitir acceso sin autenticación para métodos seguros (GET, HEAD, OPTIONS)
-        if request.method in permissions.SAFE_METHODS:
-            return True  # Permitir lectura en otros endpoints sin restricciones
+        # Verificar si el objeto es del modelo Area o no
+        if isinstance(obj, Area):
+            if obj.name != area_name:
+                raise PermissionDenied("No tienes permiso para editar este modelo Area.")
+        else:
+            if obj.area != area_name:
+                raise PermissionDenied("No tienes permiso para editar este modelo.")
 
-        # Bloquear métodos inseguros si no está autenticado
-        if not request.user or not request.user.is_authenticated:
-            return False
-        # Director tiene acceso completo a métodos inseguros
-        if request.user.role_position=='director':
-            return True
-        if request.user.role_position == 'asesor':
-            if view.basename in ['actividad','Area'] or request.path == '/testimony/':
-                return False
-            return True
-        #Subdirector tiene acceso limitado a Area y actividad
-        if request.user.role_position == 'subdirector':
-            #El subdirector no puede eliminar actividades
-            if request.method == 'DELETE' and view.basename == 'actividad':
-                return False
-            return view.basename in ['Area','actividad']
-        return False
-    def has_object_permission(self, request, view, obj):
-        # Permitir todo si el usuario es director
-        if request.user.role_position=='director':
-            return True
-        #Subdirector solo puede acceder a objetos de Area y actividad
-        if request.user.role_position == 'subdirector' and view.basename in ['Area','actividad']:
-            #El subdirector no puede eliminar actividades
-            if view.basename == 'actividad' and request.method == 'DELETE':
-                return False
-            return True
-        if request.user.role_position == 'asesor':
-            if view.basename in ['actividad','Area'] or request.path == '/testimony/':
-                return False
-            return True
-        return False
+        return True
+
+
+
 

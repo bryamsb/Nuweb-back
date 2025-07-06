@@ -4,14 +4,17 @@ from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
-from apps.core.permissions.role_permission import RolePermission, IsRoleAreaOwner, PositionPermission
+from apps.core.permissions.role_permission import RolePermission, IsRoleAreaOwner
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny
 
 
 class BaseViewSet(viewsets.ModelViewSet):
     serializer_class = None
     model = None
 
-    permission_classes = [IsAuthenticatedOrReadOnly, RolePermission, IsRoleAreaOwner, PositionPermission]
+    permission_classes = [AllowAny]
+    # permission_classes = [IsAuthenticatedOrReadOnly, RolePermission, IsRoleAreaOwner]
 
     def get_queryset(self):
         return self.model.objects.filter(state=True)

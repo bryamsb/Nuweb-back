@@ -10,13 +10,14 @@ class Testimony(AuditableModel):
         for year in range(2019, 2024)
         for term in ['I', 'II']
     ]
-
+    
     # Opciones para grados académicos
     DEGREE_CHOICES = [(grado, grado) for grado in [
         'pregrado', 'egresado',
     ]]
 
     # Campos del modelo
+    
     name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     testimony = models.TextField(blank=True, null=True)

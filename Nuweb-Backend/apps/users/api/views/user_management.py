@@ -6,29 +6,24 @@ from apps.users.api.serializers.users_serializers import UserSerializer
 from apps.users.models import CustomUser
 
 class UserViewSet(viewsets.ModelViewSet):
-    """
-    ViewSet para la gestión de usuarios:
-    - Admin: Tiene permisos completos.
-    - Usuarios: Pueden ver y modificar solo su propio perfil.
-    """
     queryset = CustomUser.objects.all()
     serializer_class = UserSerializer
 
     def get_permissions(self):
         """
-        Asigna permisos específicos según la acción de la vista.
+        Asigna permisos diferentes según la acción (list, retrieve, update, etc.).
         """
-        # Permisos comunes
-        admin_only_permissions = [IsAuthenticated, UserRolePermission]
-        user_specific_permissions = [IsAuthenticated, IsOwnProfileOrAdmin]
-
-        # Asignar permisos según la acción
         if self.action == 'list':
-            self.permission_classes = admin_only_permissions
-        elif self.action in ['retrieve', 'destroy', 'update', 'partial_update']:
-            self.permission_classes = user_specific_permissions
+            # Solo el admin tiene permiso para ver la lista de usuarios
+            self.permission_classes = [IsAuthenticated, UserRolePermission]
+        elif self.action == 'retrieve':
+            # El admin puede ver cualquier perfil, pero el usuario solo puede ver su propio perfil
+            self.permission_classes = [IsAuthenticated, IsOwnProfileOrAdmin]
+        elif self.action == 'destroy':
+            # Permite que el admin elimine cualquier usuario, pero el propio usuario solo puede eliminar su cuenta
+            self.permission_classes = [IsAuthenticated, IsOwnProfileOrAdmin]
         else:
-            # Asignar permisos predeterminados
-            self.permission_classes = [IsAuthenticated]
+            # Otros métodos pueden tener permisos adicionales
+            self.permission_classes = [IsAuthenticated, IsOwnProfileOrAdmin]
 
         return super().get_permissions()
