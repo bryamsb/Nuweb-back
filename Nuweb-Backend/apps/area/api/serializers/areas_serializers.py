@@ -2,61 +2,19 @@ from rest_framework import serializers
 
 from apps.area.models import *
 
-
-class SubAreaSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = SubArea
-        fields = ['name_sub_area']
-
 class AreaSerializer(serializers.ModelSerializer):
-    # Incluir el campo 'sub_area_area' que puede ser una lista de subáreas, opcional
-    sub_area_area = SubAreaSerializer(many=True, required=False)
-
     class Meta:
         model = Area
-        exclude = ('created_date', 'modified_date', 'state')
+        fields = '__all__'
         extra_kwargs = {
-            'name': {'required': False}  # No es necesario que el cliente envíe el 'name'
+            'nombre': {'required': True},
+            'estado': {'default': 'Activa'},
+            'imagen': {'required': False},
         }
-
-    def create(self, validated_data):
-        # Extraemos los datos de las subáreas si están presentes
-        sub_area_data = validated_data.pop('sub_area_area', [])
-
-        # Crear el área
-        area = Area.objects.create(**validated_data)
-
-        # Crear las subáreas asociadas si se proporcionaron
-        for sub_area in sub_area_data:
-            SubArea.objects.create(area=area, **sub_area)
-
-        return area
-
-    def update(self, instance, validated_data):
-        # Extraemos las subáreas del request
-        sub_area_data = validated_data.pop('sub_area_area', [])
-
-        # Actualizamos los campos del área
-        instance.name = validated_data.get('name', instance.name)
-        instance.image = validated_data.get('image', instance.image)
-        instance.mission = validated_data.get('mission', instance.mission)
-        instance.vision = validated_data.get('vision', instance.vision)
-        instance.goal = validated_data.get('goal', instance.goal)
-        instance.save()
-
-        # Actualizamos las subáreas si se enviaron
-        if sub_area_data:
-            # Limpiar las subáreas actuales antes de agregar las nuevas
-            instance.sub_area_area.all().delete()
-            for sub_area in sub_area_data:
-                SubArea.objects.create(area=instance, **sub_area)
-
-        return instance
+        read_only_fields = ['fecha_creacion']
 
 
 class MemberSerializer(serializers.ModelSerializer):
-    # Campo anidado para las subáreas
-    sub_area = SubAreaSerializer(many=True, required=False)
 
     class Meta:
         model = Member
@@ -86,11 +44,6 @@ class MemberSerializer(serializers.ModelSerializer):
         member = super().create(validated_data)
         member.area.add(area)
 
-        # Asociar subáreas
-        for sub_area in sub_area_data:
-            sub_area_instance, created = SubArea.objects.get_or_create(name_sub_area=sub_area['name_sub_area'], area=area)
-            member.sub_area.add(sub_area_instance)
-
         return member
 
     def update(self, instance, validated_data):
@@ -100,14 +53,6 @@ class MemberSerializer(serializers.ModelSerializer):
         instance.position = validated_data.get('position', instance.position)
         instance.info = validated_data.get('info', instance.info)
         instance.photo = validated_data.get('photo', instance.photo)
-
-        # Actualizar subáreas
-        sub_area_data = validated_data.get('sub_area', [])
-        if sub_area_data:
-            instance.sub_area.clear()
-            for sub_area in sub_area_data:
-                sub_area_instance, created = SubArea.objects.get_or_create(name_sub_area=sub_area['name_sub_area'], area__in=instance.area.all())
-                instance.sub_area.add(sub_area_instance)
 
         instance.save()
         return instance
@@ -122,23 +67,3 @@ class MemberSerializer(serializers.ModelSerializer):
             'area': instance.area.first().name if instance.area.first() else '',
             'sub_area': [{'name_sub_area': sub_area.name_sub_area} for sub_area in instance.sub_area.all()]
         }
-
-
-
-class SynergySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Synergy
-        exclude = ('created_date', 'modified_date', 'state')
-        extra_kwargs = {
-            'area': {'required': False}
-        }
-
-    def create(self, validated_data):
-        return super().create(validated_data)
-
-
-
-class SynergyImageSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = SynergyImage
-        exclude = ('created_date', 'modified_date', 'state')

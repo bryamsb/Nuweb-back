@@ -1,15 +1,15 @@
 from django.db import models
 
-from apps.core.models.AuditableModel import AuditableModel
-from apps.socialnetwork.models import SocialNetwork
-
-
-class Area(AuditableModel):
-    name = models.CharField(max_length=100, primary_key=True)
-    image = models.URLField(null=True, blank=True)
-    mission = models.TextField(null=True, blank=True)
-    vision = models.TextField(null=True, blank=True)
-    goal = models.TextField(null=True, blank=True)
+class Area(models.Model):
+    ESTADO_CHOICES = [
+        ('Activa', 'Activa'),
+        ('Inactiva', 'Inactiva'),
+    ]
+    nombre = models.CharField(max_length=100, unique=True)
+    objetivos = models.TextField()
+    estado = models.CharField(max_length=10, choices=ESTADO_CHOICES, default='Activa')
+    fecha_creacion = models.DateField(auto_now_add=True)
+    imagen = models.URLField(max_length=500, blank=True)
 
     def save(self, *args, **kwargs):
         # Solo verificar si es una actualización (cuando el objeto ya tiene pk)
@@ -29,32 +29,7 @@ class Area(AuditableModel):
     class Meta:
         verbose_name = 'Área'
 
-
-class SubArea(AuditableModel):
-    name_sub_area = models.CharField(max_length=100)
-    area = models.ForeignKey(Area, on_delete=models.CASCADE, related_name='sub_area_area')
-
-
-class Synergy(AuditableModel):
-    meeting = models.CharField(max_length=100)
-    integration = models.CharField(max_length=100)
-    participation = models.CharField(max_length=100)
-    it_has_been_made = models.DateField()
-    area = models.ForeignKey(Area, on_delete=models.CASCADE, related_name='sinergia_area')
-
-    class Meta:
-        verbose_name = 'Synergy'
-
-
-
-class SynergyImage(AuditableModel):
-    metting_image = models.URLField(null=True, blank=True)
-    integration_image = models.URLField(null=True, blank=True)
-    participation_image = models.URLField(null=True, blank=True)
-    id_synergy = models.ForeignKey(Synergy, on_delete=models.CASCADE)
-
-
-class Member(AuditableModel):
+class Member(models.Model):
     POSITION_CHOICES = [
         ('director', 'Director'),
         ('subdirector', 'Subdirector'),
