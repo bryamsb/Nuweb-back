@@ -1,6 +1,6 @@
 from django.db import models
 from apps.area.models import Area
-from apps.miembros.models import Miembro  # Asumo que tu modelo de Miembros está en esta app
+from apps.miembros.models import Miembro 
 from apps.core.models.AuditableModel import AuditableModel
 
 class Proyecto(AuditableModel):

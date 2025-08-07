@@ -38,7 +38,7 @@ class MemberSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"El área '{area_name}' no existe.")
 
         # Extraer datos de subárea
-        sub_area_data = validated_data.pop('sub_area', [])
+   
 
         # Crear el miembro y asignar el área automáticamente
         member = super().create(validated_data)
@@ -65,5 +65,5 @@ class MemberSerializer(serializers.ModelSerializer):
             'info': instance.info,
             'photo': instance.photo.url if instance.photo else '',
             'area': instance.area.first().name if instance.area.first() else '',
-            'sub_area': [{'name_sub_area': sub_area.name_sub_area} for sub_area in instance.sub_area.all()]
+    
         }

@@ -42,7 +42,7 @@ class Member(models.Model):
     info = models.CharField(max_length=100)
     area = models.ManyToManyField('Area')
     photo = models.URLField(null=True, blank=True)
-    sub_area = models.ManyToManyField('SubArea', blank=True)
+    
 
     def __str__(self):
         return self.name
