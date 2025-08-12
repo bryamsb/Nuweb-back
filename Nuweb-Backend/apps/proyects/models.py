@@ -1,14 +1,14 @@
 from django.db import models
 from apps.area.models import Area
-from apps.miembros.models import Miembro 
+# from apps.miembros.models import Miembro 
 from apps.core.models.AuditableModel import AuditableModel
 
 class Proyecto(AuditableModel):
     ESTADO_CHOICES = [
-        ('activo'),
-        ('inactivo'),
-        ('finalizado'),
-    ]
+    ('activo', 'Activo'),
+    ('inactivo', 'Inactivo'),
+    ('finalizado', 'Finalizado'),
+]
 
     nombre = models.CharField(max_length=50)
     fecha_creacion = models.DateField()
@@ -23,13 +23,13 @@ class Proyecto(AuditableModel):
     imagen = models.ImageField(upload_to='proyectos/', blank=True, null=True)
     fecha_modificacion = models.DateField(auto_now=True)
 
-    responsable = models.ForeignKey(
-        Miembro,
-        on_delete=models.SET_NULL,
-        blank=True,
-        null=True,
-        related_name='proyectos_responsables'
-    )
+    # responsable = models.ForeignKey(
+    #     Miembro,
+    #     on_delete=models.SET_NULL,
+    #     blank=True,
+    #     null=True,
+    #     related_name='proyectos_responsables'
+    # )
     area = models.ForeignKey(
         Area,
         on_delete=models.SET_NULL,

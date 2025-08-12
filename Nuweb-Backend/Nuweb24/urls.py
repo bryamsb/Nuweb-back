@@ -9,6 +9,7 @@ from apps.core.views.refresh_token_view import RefreshTokenAPIView
 from apps.testimony.api.views.testimony_viewsets import TestimonyAPIView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+
 # Documentacion DRF
 schema_view = get_schema_view(
     openapi.Info(
@@ -25,6 +26,7 @@ schema_view = get_schema_view(
 
 urlpatterns = [
     # Rutas para documentación Swagger y Redoc
+    
     path('swagger.<str:format>/', schema_view.without_ui(cache_timeout=0), name='schema-json'),  # JSON schema
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),  # Swagger UI
     path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),  # ReDoc UI
@@ -51,3 +53,4 @@ urlpatterns = [
     path('token_refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
 ]
+
