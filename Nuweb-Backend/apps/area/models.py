@@ -1,15 +1,15 @@
 from django.db import models
 
-class Area(models.Model):
-    ESTADO_CHOICES = [
-        ('Activa', 'Activa'),
-        ('Inactiva', 'Inactiva'),
-    ]
-    nombre = models.CharField(max_length=100, unique=True)
-    objetivos = models.TextField()
-    estado = models.CharField(max_length=10, choices=ESTADO_CHOICES, default='Activa')
-    fecha_creacion = models.DateField(auto_now_add=True)
-    imagen = models.URLField(max_length=500, blank=True)
+from apps.core.models.AuditableModel import AuditableModel
+from apps.socialnetwork.models import SocialNetwork
+
+
+class Area(AuditableModel):
+    name = models.CharField(max_length=100, primary_key=True)
+    image = models.URLField(null=True, blank=True)
+    mission = models.TextField(null=True, blank=True)
+    vision = models.TextField(null=True, blank=True)
+    goal = models.TextField(null=True, blank=True)
 
     def save(self, *args, **kwargs):
         # Solo verificar si es una actualización (cuando el objeto ya tiene pk)
@@ -29,7 +29,11 @@ class Area(models.Model):
     class Meta:
         verbose_name = 'Área'
 
-class Member(models.Model):
+
+
+
+
+class Member(AuditableModel):
     POSITION_CHOICES = [
         ('director', 'Director'),
         ('subdirector', 'Subdirector'),
@@ -42,7 +46,6 @@ class Member(models.Model):
     info = models.CharField(max_length=100)
     area = models.ManyToManyField('Area')
     photo = models.URLField(null=True, blank=True)
-    
 
     def __str__(self):
         return self.name
