@@ -43,6 +43,7 @@ class ActivitySerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         return {
+            'id': instance.id,
             'start_date': instance.start_date,
             'end_date': instance.end_date,
             'name': instance.name,
@@ -66,6 +67,7 @@ class ActivitySerializer(serializers.ModelSerializer):
         instance.start_date = validated_data.get('start_date', instance.start_date)
         instance.end_date = validated_data.get('end_date', instance.end_date)
         instance.description = validated_data.get('description', instance.description)
+        instance.is_event = validated_data.get('is_event', instance.is_event)
 
         # Actualizar SocialNetwork
         social_network_data = validated_data.get('social_network', {})

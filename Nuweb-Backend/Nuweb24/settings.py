@@ -1,5 +1,6 @@
 from datetime import timedelta
 from pathlib import Path
+from os import getenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -165,7 +166,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'nuweb24',         # Nombre de tu core de datos
         'USER': 'postgres',        # Usuario de la core de datos
-        'PASSWORD': 'admin',       # Contraseña del usuario
+        'PASSWORD': getenv('DB_PASSWORD'),      # Contraseña del usuario en la variable de entorno DB_PASSWORD
         'HOST': 'localhost',       # O la dirección IP de tu servidor de core de datos
         'PORT': '5432',            # El puerto por defecto de PostgreSQL es 5432
     }

@@ -1,3 +1,18 @@
+# Archivos compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entornos virtuales
+.env
 .venv
+env/
+venv/
+
+#Configuracion de IDE
+.vscode/
+.idea/
+
+#Otros
 00*.py
 purgador_*.py

@@ -1,14 +1,13 @@
 from django.db import models
-from apps.area.models import Area
 from apps.area.models import Area, Member  
 from apps.core.models.AuditableModel import AuditableModel
 
 class Proyecto(AuditableModel):
     ESTADO_CHOICES = [
-        ('activo'),
-        ('inactivo'),
-        ('finalizado'),
-    ]
+    ('activo', 'Activo'),
+    ('inactivo', 'Inactivo'),
+    ('finalizado', 'Finalizado'),
+]
 
     nombre = models.CharField(max_length=50)
     fecha_creacion = models.DateField()
