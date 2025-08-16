@@ -1,6 +1,6 @@
 from django.db import models
 from apps.area.models import Area
-from apps.miembros.models import Miembro 
+from apps.area.models import Area, Member  
 from apps.core.models.AuditableModel import AuditableModel
 
 class Proyecto(AuditableModel):
@@ -24,7 +24,7 @@ class Proyecto(AuditableModel):
     fecha_modificacion = models.DateField(auto_now=True)
 
     responsable = models.ForeignKey(
-        Miembro,
+        Member,
         on_delete=models.SET_NULL,
         blank=True,
         null=True,
@@ -40,3 +40,6 @@ class Proyecto(AuditableModel):
 
     class Meta:
         verbose_name = 'proyect'
+
+    def __str__(self):
+        return self.nombre
