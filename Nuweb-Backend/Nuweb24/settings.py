@@ -74,7 +74,16 @@ AUTH_USER_MODEL = 'users.CustomUser'  # Ruta para autenticar usuarios
 
 
 SWAGGER_SETTINGS = {
-    'DOC_EXPANSION': 'none'
+    'DOC_EXPANSION': 'none',
+    'SECURITY_DEFINITIONS': {
+        'Bearer': {
+            'type': 'apiKey',
+            'name': 'Authorization',
+            'in': 'header',
+            'description': 'JWT Authorization header using the Bearer scheme. Ejemplo: "Bearer {token}"',
+        }
+    },
+    'USE_SESSION_AUTH': False,  # Desactiva login con cookies
 }
 
 

@@ -4,19 +4,23 @@ from apps.core.models.AuditableModel import AuditableModel
 from apps.socialnetwork.models import SocialNetwork
 
 
-class Area(AuditableModel):
-    name = models.CharField(max_length=100, primary_key=True)
-    image = models.URLField(null=True, blank=True)
-    mission = models.TextField(null=True, blank=True)
-    vision = models.TextField(null=True, blank=True)
-    goal = models.TextField(null=True, blank=True)
+class Area(models.Model):
+    ESTADO_CHOICES = [
+        ('Activa', 'Activa'),
+        ('Inactiva', 'Inactiva'),
+    ]
+    nombre = models.CharField(max_length=100, unique=True)
+    objetivos = models.TextField()
+    estado = models.CharField(max_length=10, choices=ESTADO_CHOICES, default='Activa')
+    fecha_creacion = models.DateField(auto_now_add=True)
+    imagen = models.URLField(max_length=500, blank=True)
 
     def save(self, *args, **kwargs):
         # Solo verificar si es una actualización (cuando el objeto ya tiene pk)
         if self.pk:
             try:
                 orig = Area.objects.get(pk=self.pk)
-                if self.name != orig.name:
+                if self.nombre != orig.nombre:
                     raise ValueError("No puedes modificar el área asignada.")
             except Area.DoesNotExist:
                 pass  # El objeto aún no existe, no hace falta verificar en este caso
@@ -30,29 +34,26 @@ class Area(AuditableModel):
         verbose_name = 'Área'
 
 
-
-
-
 class Member(AuditableModel):
-    POSITION_CHOICES = [
-        ('director', 'Director'),
-        ('subdirector', 'Subdirector'),
-        ('asesor', 'Asesor'),
-        ('fantasmon', 'Fantasmon'),
-    ]
-    name = models.CharField(max_length=100)
-    last_name = models.CharField(max_length=100)
-    position = models.CharField(max_length=100, choices=POSITION_CHOICES, default='director')
-    info = models.CharField(max_length=100)
-    area = models.ManyToManyField('Area')
-    photo = models.URLField(null=True, blank=True)
+    id = models.AutoField(primary_key=True)
+    nombre = models.CharField(max_length=150)
+    estado = models.CharField(max_length=50, choices=[
+        ('activo', 'Activo'),
+        ('inactivo', 'Inactivo'),
+        ('suspendido', 'Suspendido'),
+    ], default='activo')
+    informacion = models.TextField(null=True, blank=True)
+    foto = models.URLField(null=True, blank=True)
+    fecha_ingreso = models.DateField(auto_now_add=True)  # se guarda automáticamente la fecha de creación
+    ciclo_relativo = models.IntegerField(null=True, blank=True)
 
-    def __str__(self):
-        return self.name
+    # Relaciones
+    rol = models.ForeignKey('Rol', on_delete=models.CASCADE, related_name='miembros')
+    area = models.ForeignKey('Area', on_delete=models.CASCADE, related_name='miembros')
 
     class Meta:
-        verbose_name = 'Member'
-        verbose_name_plural = 'Member'
+        verbose_name = 'Miembro'
+        verbose_name_plural = 'Miembros'
 
     def __str__(self):
-        return self.name
+        return f"{self.nombre} ({self.rol})"

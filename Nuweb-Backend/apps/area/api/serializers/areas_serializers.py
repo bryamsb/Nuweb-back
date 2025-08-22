@@ -20,7 +20,8 @@ class MemberSerializer(serializers.ModelSerializer):
         model = Member
         exclude = ('created_date', 'modified_date', 'state')
         extra_kwargs = {
-            'area': {'required': False}  # No requerido porque se asignará automáticamente
+            'area': {'required': False},  # Se asigna automáticamente
+            'rol': {'required': True},    # Debe ser obligatorio
         }
 
     def create(self, validated_data):
@@ -28,42 +29,44 @@ class MemberSerializer(serializers.ModelSerializer):
         user = self.context['request'].user
 
         # Obtener el área asignada al usuario
-        area_name = user.get_area_name_by_role()
-        if not area_name:
+        area_nombre = user.get_area_nombre_by_role()
+        if not area_nombre:
             raise serializers.ValidationError("El rol del usuario no tiene un área asignada.")
 
         # Validar si el área existe
-        area = Area.objects.filter(name=area_name).first()
+        area = Area.objects.filter(name=area_nombre).first()
         if not area:
-            raise serializers.ValidationError(f"El área '{area_name}' no existe.")
-
-        # Extraer datos de subárea
-   
+            raise serializers.ValidationError(f"El área '{area_nombre}' no existe.")
 
         # Crear el miembro y asignar el área automáticamente
         member = super().create(validated_data)
-        member.area.add(area)
+        member.area = area
+        member.save()
 
         return member
 
     def update(self, instance, validated_data):
-        # Actualizar campos básicos del miembro
-        instance.name = validated_data.get('name', instance.name)
-        instance.last_name = validated_data.get('last_name', instance.last_name)
-        instance.position = validated_data.get('position', instance.position)
-        instance.info = validated_data.get('info', instance.info)
-        instance.photo = validated_data.get('photo', instance.photo)
+        instance.nombre = validated_data.get('nombre', instance.nombre)
+        instance.estado = validated_data.get('estado', instance.estado)
+        instance.informacion = validated_data.get('informacion', instance.informacion)
+        instance.foto = validated_data.get('foto', instance.foto)
+        instance.fecha_ingreso = validated_data.get('fecha_ingreso', instance.fecha_ingreso)
+        instance.ciclo_relativo = validated_data.get('ciclo_relativo', instance.ciclo_relativo)
+        instance.rol = validated_data.get('rol', instance.rol)
+        instance.area = validated_data.get('area', instance.area)
 
         instance.save()
         return instance
 
     def to_representation(self, instance):
         return {
-            'name': instance.name,
-            'last_name': instance.last_name,
-            'position': instance.position,
-            'info': instance.info,
-            'photo': instance.photo.url if instance.photo else '',
-            'area': instance.area.first().name if instance.area.first() else '',
-    
+            'id': instance.id,
+            'nombre': instance.nombre,
+            'estado': instance.estado,
+            'informacion': instance.informacion,
+            'foto': instance.foto if instance.foto else '',
+            'fecha_ingreso': instance.fecha_ingreso.strftime("%Y-%m-%d") if instance.fecha_ingreso else None,
+            'ciclo_relativo': instance.ciclo_relativo,
+            'rol': instance.rol.nombre if instance.rol else None,
+            'area': instance.area.name if instance.area else None,
         }

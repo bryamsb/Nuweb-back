@@ -6,8 +6,11 @@ from rest_framework.response import Response
 
 from apps.area.api.serializers.areas_serializers import *
 from apps.core.viewsets.core_viewsets import BaseViewSet
-from rest_framework.permissions import AllowAny
-
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
 
 
 # Vista de todas las Areas
@@ -36,11 +39,11 @@ class AreaViewSet(BaseViewSet):
             return self.model.objects.all()
 
         # Obtener el nombre del área asociada al rol del usuario
-        area_name = user.get_area_name_by_role()
+        area_nombre = user.get_area_nombre_by_role()
 
         # Aplicar filtro solo si el rol pertenece al mapeo
-        if area_name:  # Ya se verifica en el método del modelo
-            return self.model.objects.filter(name=area_name)
+        if area_nombre:  # Ya se verifica en el método del modelo
+            return self.model.objects.filter(name=area_nombre)
 
         # Si no tiene rol o área, devolver todas las áreas
         return self.model.objects.all()
@@ -57,18 +60,18 @@ class AreaViewSet(BaseViewSet):
             raise serializers.ValidationError("El usuario no está autenticado.")
 
         # Obtener el nombre del área según el rol
-        area_name = user.get_area_name_by_role()
+        area_nombre = user.get_area_nombre_by_role()
 
         # Si el rol no tiene área asignada, lanzar error
-        if not area_name:
+        if not area_nombre:
             raise serializers.ValidationError("El rol del usuario no tiene un área asignada.")
 
         # Validar si el área ya existe
-        if Area.objects.filter(name=area_name).exists():
-            raise serializers.ValidationError(f"El área '{area_name}' ya existe.")
+        if Area.objects.filter(nmbre=area_nombre).exists():
+            raise serializers.ValidationError(f"El área '{area_nombre}' ya existe.")
 
         # Asignar el nombre automáticamente y guardar el área
-        serializer.save(name=area_name)
+        serializer.save(nombre=area_nombre)
 
 
 # Vista de la informacion de los miembros
@@ -83,16 +86,18 @@ class MemberViewSet(BaseViewSet):
         user = self.request.user
 
         if not user.is_authenticated:
-            return self.model.objects.all()
+            return self.model.objects.none()  # mejor no devolver todos si no está autenticado
 
         area_name = user.get_area_name_by_role()
         if area_name:
-            return self.model.objects.filter(area__name=area_name)
+            return self.model.objects.filter(area__nombre=area_name)  # ahora área usa 'nombre'
 
         return self.model.objects.all()
 
     def perform_create(self, serializer):
-        # Obtener el usuario actual
+        """
+        Asigna automáticamente el área al miembro según el rol del usuario.
+        """
         user = self.request.user
 
         if not user.is_authenticated:
@@ -102,85 +107,44 @@ class MemberViewSet(BaseViewSet):
         if not area_name:
             raise serializers.ValidationError("El rol del usuario no tiene un área asignada.")
 
-        area = Area.objects.filter(name=area_name).first()
+        area = Area.objects.filter(nombre=area_name).first()
         if not area:
             raise serializers.ValidationError(f"El área '{area_name}' no existe.")
 
-        # Validar que el nombre y el apellido sean únicos
-        name = self.request.data.get('name')
-        last_name = self.request.data.get('last_name')
-
-        if Member.objects.filter(name=name, last_name=last_name).exists():
-            raise ValidationError(f"Ya existe un miembro con el nombre '{name}' y apellido '{last_name}'.")
+        # Validar que el nombre sea único dentro del área
+        nombre = self.request.data.get('nombre')
+        if Member.objects.filter(nombre=nombre, area=area).exists():
+            raise ValidationError(f"Ya existe un miembro con el nombre '{nombre}' en el área '{area.nombre}'.")
 
         # Crear el miembro y asignar el área automáticamente
         member = serializer.save()
-        member.area.add(area)
+        member.area = area
+        member.save()
 
-
-
-
-# Vista de la informacion de reuniones,integraciones y participaciones
-class SynergyViewSet(BaseViewSet):
-    
-
-    def get_queryset(self):
-        """
-        Filtra las áreas para que el usuario solo vea las relacionadas con su rol.
-        """
-        user = self.request.user
-
-        # Si el usuario no está autenticado, devolver todas las áreas
-        if not user.is_authenticated:
-            return self.model.objects.all()
-
-        # Obtener el nombre del área asociada al rol del usuario
-        area_name = user.get_area_name_by_role()
-
-        # Aplicar filtro solo si el rol pertenece al mapeo
-        if area_name:  # Ya se verifica en el método del modelo
-            return self.model.objects.filter(area=area_name)
-
-        # Si no tiene rol o área, devolver todas las áreas
-        return self.model.objects.all()
-
-
-    def perform_create(self, serializer):
-        """
-        Asigna automáticamente el área según el rol del usuario y valida que exista el área.
-        """
-        user = self.request.user
-
-        # Verificar si el usuario está autenticado
-        if not user.is_authenticated:
-            raise serializers.ValidationError("El usuario no está autenticado.")
-
-        # Obtener el nombre del área según el rol
-        area_name = user.get_area_name_by_role()
-
-        # Si el rol no tiene área asignada, lanzar error
-        if not area_name:
-            raise serializers.ValidationError("El rol del usuario no tiene un área asignada.")
-
-        # Validar si el área existe
-        area = Area.objects.filter(name=area_name).first()
-        if not area:
-            raise serializers.ValidationError(f"El área '{area_name}' no existe.")
-
-        # Asignar el área a la sinergia y guardar
-        serializer.save(area=area)
 
 class AreaDetailByNameView(APIView):
-    permission_classes = [AllowAny]
-    def get(self, request):
-        
-        name = request.GET.get('name')
-        if not name:
-            return Response({"error": "Parámetro 'name' requerido."}, status=status.HTTP_400_BAD_REQUEST)
-
-        area = Area.objects.filter(name=name).first()
+    @swagger_auto_schema(
+        manual_parameters=[
+            openapi.Parameter(
+                'nombre',
+                openapi.IN_QUERY,
+                description="Nombre del área",
+                type=openapi.TYPE_STRING,
+                required=True
+            )
+        ],
+        responses={200: "Detalle del área"}
+    )
+    def get(self, request, *args, **kwargs):
+        nombre = request.query_params.get('nombre')
+        if not nombre:
+            return Response(
+                {"error": "Parámetro 'name' requerido."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        area = Area.objects.filter(nombre=nombre).first()
         if not area:
-            return Response({"error": f"No se encontró el área '{name}'."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": f"No se encontró el área '{nombre}'."}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = AreaSerializer(area)
         return Response(serializer.data)
