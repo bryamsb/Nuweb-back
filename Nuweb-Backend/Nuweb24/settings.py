@@ -30,7 +30,6 @@ DJANGO_APPS = [
 CUSTOM_APPS = [
     "apps.core",
     "apps.activity",
-    "apps.contactus",
     "apps.testimony",
     "apps.area",
     "apps.socialnetwork",
@@ -54,6 +53,7 @@ INSTALLED_APPS = DJANGO_APPS + CUSTOM_APPS + THIRD_PARTY_APPS
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',

@@ -1,43 +1,46 @@
 from django.db import models
-
-from apps.area.models import Area
 from apps.core.models.AuditableModel import AuditableModel
 
-class Testimony(AuditableModel):
-    # Opciones para periodos
-    PERIOD_CHOICES = [
-        (f'{year}-{term}', f'{year}-{term}')
-        for year in range(2019, 2024)
-        for term in ['I', 'II']
-    ]
-    
-    # Opciones para grados académicos
-    DEGREE_CHOICES = [(grado, grado) for grado in [
-        'pregrado', 'egresado',
-    ]]
 
-    # Campos del modelo
-    
-    name = models.CharField(max_length=100)
-    last_name = models.CharField(max_length=100)
-    testimony = models.TextField(blank=True, null=True)
-    date = models.DateField(blank=True, null=True)
-    facebook = models.URLField(blank=True, null=True)
-    linkedin = models.URLField(blank=True, null=True)
-    other = models.URLField(blank=True, null=True)
-    area = models.ForeignKey(Area, on_delete=models.CASCADE, blank=True, null=True)
-    period = models.CharField(
-        max_length=30,
+def _period_choices(start=2019, end=2026):
+    # 2019–2026 con I / II (incluye 2025)
+    return [(f"{y}-{t}", f"{y}-{t}") for y in range(start, end + 1) for t in ("I", "II")]
+
+
+class Testimonio(AuditableModel):
+    PERIOD_CHOICES = _period_choices(2019, 2026)
+    DEGREE_CHOICES = [
+        ("pregrado", "Pregrado"),
+        ("egresado", "Egresado"),
+    ]
+
+    nombre = models.CharField(max_length=150)
+    testimonio = models.TextField(blank=True, null=True)
+    periodo = models.CharField(max_length=30, blank=True, null=True, choices=PERIOD_CHOICES)
+    grado = models.CharField(max_length=30, blank=True, null=True, choices=DEGREE_CHOICES)
+    foto = models.URLField(blank=True, null=True)
+
+    area = models.ForeignKey(
+        "area.Area",
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        choices=PERIOD_CHOICES
+        related_name="testimonios",
+        db_column="area_id",
     )
-    degree = models.CharField(
-        max_length=30,
+    red_social = models.ForeignKey(
+        "socialnetwork.RedSocial",
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        choices=DEGREE_CHOICES
+        related_name="testimonios",
+        db_column="red_social_id",
     )
 
     class Meta:
-        verbose_name = 'Testimony'
+        db_table = "testimonio"
+        verbose_name = "Testimonio"
+        verbose_name_plural = "Testimonios"
+
+    def __str__(self):
+        return self.nombre

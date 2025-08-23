@@ -1,95 +1,88 @@
 from rest_framework import serializers
+from apps.activity.models import Evento, Calendario
+from apps.socialnetwork.models import RedSocial
 
-from apps.activity.models import *
 
-
-class SponsorSerializer(serializers.Serializer):
-    name = serializers.CharField()
-    logo = serializers.URLField()
-
-class ActivitySerializer(serializers.ModelSerializer):
-    social_network = serializers.JSONField(write_only=True, required=False)
-    sponsors = SponsorSerializer(many=True, required=False)
-
+class SocialNetworkSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Activity
-        exclude = ('created_date', 'modified_date', 'state')
+        model = RedSocial
+        fields = '__all__'
+
+
+class CalendarioSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Calendario
+        fields = '__all__'
+
+
+class EventoSerializer(serializers.ModelSerializer):
+    social_network = SocialNetworkSerializer(read_only=True)
+    social_network_data = serializers.JSONField(write_only=True, required=False)
+    calendarios = CalendarioSerializer(many=True, read_only=True)
+    area_nombre = serializers.CharField(source='area.name', read_only=True)
+    
+    class Meta:
+        model = Evento
+        fields = [
+            'id', 'nombre', 'tipo', 'descripcion', 'objetivos',
+            'fecha_inicio', 'fecha_fin', 'registration_link', 'imagen',
+            'social_network', 'social_network_data', 'area', 'area_nombre',
+            'estado', 'es_evento', 'calendarios', 'created_date'
+        ]
         extra_kwargs = {
             'area': {'required': False}
         }
 
     def create(self, validated_data):
-        social_network_data = validated_data.pop('social_network', None)
-        sponsors_data = validated_data.pop('sponsors', [])
-
+        social_network_data = validated_data.pop('social_network_data', None)
+        
+        # Crear red social si se proporciona
         social_network = None
         if social_network_data:
-            if isinstance(social_network_data, dict):
-                social_network = SocialNetwork.objects.create(**social_network_data)
-            elif isinstance(social_network_data, SocialNetwork):
-                social_network = social_network_data
-            else:
-                raise ValueError("Los datos de social_network deben ser un diccionario o una instancia de SocialNetwork.")
-
-        activity = Activity.objects.create(**validated_data, social_network=social_network)
-
-        if sponsors_data:
-            for sponsor_data in sponsors_data:
-                Sponsor.objects.create(**sponsor_data)
-            sponsors = Sponsor.objects.filter(name__in=[sponsor['name'] for sponsor in sponsors_data])
-            activity.sponsors.set(sponsors)
-
-        return activity
-
-    def to_representation(self, instance):
-        return {
-            'id': instance.id,
-            'start_date': instance.start_date,
-            'end_date': instance.end_date,
-            'name': instance.name,
-            'description': instance.description,
-            'targets': instance.targets,
-            'registration_link': instance.registration_link,
-            'sponsors': [{'name': sponsor.name, 'logo': sponsor.logo} for sponsor in instance.sponsors.all()],
-            'social_network': {
-                'facebook': instance.social_network.facebook if instance.social_network else '',
-                'linkedin': instance.social_network.linkedin if instance.social_network else '',
-                'other': instance.social_network.other if instance.social_network else '',
-            },
-            'area': instance.area.name,
-            'image': instance.image,
-            'is_event': instance.is_event,
-        }
+            social_network = RedSocial.objects.create(**social_network_data)
+            validated_data['social_network'] = social_network
+        
+        return super().create(validated_data)
 
     def update(self, instance, validated_data):
-        # Actualizar campos principales
-        instance.name = validated_data.get('name', instance.name)
-        instance.start_date = validated_data.get('start_date', instance.start_date)
-        instance.end_date = validated_data.get('end_date', instance.end_date)
-        instance.description = validated_data.get('description', instance.description)
-        instance.is_event = validated_data.get('is_event', instance.is_event)
-
-        # Actualizar SocialNetwork
-        social_network_data = validated_data.get('social_network', {})
+        social_network_data = validated_data.pop('social_network_data', None)
+        
+        # Actualizar red social
         if social_network_data:
-            social_network = instance.social_network
-            for attr, value in social_network_data.items():
-                setattr(social_network, attr, value)
-            social_network.save()
+            if instance.social_network:
+                for attr, value in social_network_data.items():
+                    setattr(instance.social_network, attr, value)
+                instance.social_network.save()
+            else:
+                social_network = RedSocial.objects.create(**social_network_data)
+                instance.social_network = social_network
+        
+        return super().update(instance, validated_data)
 
-        # Actualizar patrocinadores
-        sponsors_data = validated_data.get('sponsors', [])
-        if sponsors_data:
-            for sponsor_data in sponsors_data:
-                sponsor_instance = Sponsor.objects.filter(name=sponsor_data['name']).first()
-                if sponsor_instance:
-                    # Actualizar patrocinador existente
-                    sponsor_instance.logo = sponsor_data.get('logo', sponsor_instance.logo)
-                    sponsor_instance.save()
-                else:
-                    # Crear nuevo patrocinador si no existe
-                    sponsor_instance = Sponsor.objects.create(**sponsor_data)
-                instance.sponsors.add(sponsor_instance)
-
-        instance.save()
-        return instance
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        
+        # Formatear la respuesta
+        return {
+            'id': data['id'],
+            'nombre': data['nombre'],
+            'tipo': data['tipo'],
+            'descripcion': data['descripcion'],
+            'objetivos': data['objetivos'],
+            'fecha_inicio': data['fecha_inicio'],
+            'fecha_fin': data['fecha_fin'],
+            'registration_link': data['registration_link'],
+            'imagen': data['imagen'],
+            'area': data['area_nombre'],
+            'estado': data['estado'],
+            'es_evento': data['es_evento'],
+            'social_network': {
+                'facebook': getattr(instance.social_network, 'facebook', '') or '',
+                'linkedin': getattr(instance.social_network, 'linkedin', '') or '',
+                'other': (getattr(instance.social_network, 'other', '') 
+                        or getattr(instance.social_network, 'otro', '') 
+                        or ''),
+            } if instance.social_network else None,
+            'calendarios': data['calendarios'],
+            'created_date': data['created_date']
+        }

@@ -1,7 +1,7 @@
 from django.db import models
 
 from apps.core.models.AuditableModel import AuditableModel
-from apps.socialnetwork.models import SocialNetwork
+from apps.socialnetwork.models import RedSocial
 
 
 class Area(models.Model):

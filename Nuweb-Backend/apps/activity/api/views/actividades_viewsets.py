@@ -1,156 +1,93 @@
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 from apps.core.viewsets.core_viewsets import BaseViewSet
-from apps.activity.api.serializers.actividades_serializers import *
+from apps.activity.api.serializers.actividades_serializers import EventoSerializer
+from apps.activity.models import Evento
+from apps.area.models import Area
 
 
-# Vista de los activity en general
-class ActivityViewSet(BaseViewSet):
-    serializer_class = ActivitySerializer
-    model = Activity
+class EventoViewSet(BaseViewSet):
+    serializer_class = EventoSerializer
+    model = Evento
 
     def get_queryset(self):
         """
-        Filtra las actividades para que el usuario solo vea las relacionadas con su área asignada.
+        Filtra los eventos según el área del usuario autenticado.
         """
         user = self.request.user
 
-        # Si el usuario no está autenticado, devolver todas las actividades
         if not user.is_authenticated:
-            return self.model.objects.all()
+            return self.model.objects.filter(state=True)
 
-        # Obtener el nombre del área asociada al rol del usuario
+        # Obtener el área del usuario
         area_name = user.get_area_name_by_role()
-
-        # Aplicar filtro solo si el rol pertenece al mapeo
+        
         if area_name:
-            return self.model.objects.filter(area__name=area_name)
+            return self.model.objects.filter(
+                area__name=area_name, 
+                state=True
+            )
 
-        # Si no tiene rol o área, devolver todas las actividades
-        return self.model.objects.all()
+        return self.model.objects.filter(state=True)
 
     def perform_create(self, serializer):
-        # Validar que el nombre sea único
-        name = self.request.data.get('name')
-        if Activity.objects.filter(name=name).exists():
-            raise ValidationError({"detail": f"Ya existe una actividad con el nombre '{name}'."})
+        """
+        Crea un nuevo evento asignando automáticamente el área del usuario.
+        """
+        # Validar nombre único
+        nombre = self.request.data.get('nombre')
+        if Evento.objects.filter(nombre=nombre, state=True).exists():
+            raise ValidationError({
+                "detail": f"Ya existe un evento con el nombre '{nombre}'."
+            })
 
-        # Validar que el usuario esté autenticado
+        # Validar usuario autenticado
         user = self.request.user
         if not user.is_authenticated:
-            raise serializers.ValidationError("El usuario no está autenticado.")
+            raise ValidationError("El usuario no está autenticado.")
 
-        # Obtener el área según el rol del usuario
+        # Obtener área del usuario
         area_name = user.get_area_name_by_role()
         if not area_name:
-            raise serializers.ValidationError("El rol del usuario no tiene un área asignada.")
+            raise ValidationError("El rol del usuario no tiene un área asignada.")
 
         # Validar que el área existe
-        area = Area.objects.filter(name=area_name).first()
-        if not area:
-            raise serializers.ValidationError(f"El área '{area_name}' no existe.")
+        try:
+            area = Area.objects.get(name=area_name)
+        except Area.DoesNotExist:
+            raise ValidationError(f"El área '{area_name}' no existe.")
 
-        # Datos de redes sociales
-        social_network_data = self.request.data.get('social_network', {})
-        sponsors_data = self.request.data.get('sponsors', [])
-
-        # Iniciar una transacción
+        # Guardar con el área asignada
         with transaction.atomic():
-            # Crear SocialNetwork
-            social_network = None
-            if social_network_data:
-                social_network_fields = {key: value for key, value in social_network_data.items() if value}
-                social_network = SocialNetwork.objects.create(**social_network_fields)
+            serializer.save(area=area)
 
-            # Crear actividad asignando el área automáticamente
-            activity = serializer.save(social_network=social_network, area=area)
+    @action(detail=False, methods=['get'])
+    def por_area(self, request):
+        """
+        Endpoint para obtener eventos filtrados por área.
+        """
+        area_name = request.query_params.get('area')
+        if not area_name:
+            return Response({"error": "Parámetro 'area' requerido"}, status=400)
+        
+        eventos = self.model.objects.filter(
+            area__name=area_name, 
+            state=True
+        )
+        serializer = self.get_serializer(eventos, many=True)
+        return Response(serializer.data)
 
-            # Asociar sponsors
-            if sponsors_data:
-                sponsor_instances = []
-                for sponsor_data in sponsors_data:
-                    sponsor_instance, created = Sponsor.objects.get_or_create(
-                        name=sponsor_data['name'],
-                        defaults=sponsor_data
-                    )
-                    sponsor_instances.append(sponsor_instance)
-
-                # Asociar los patrocinadores a la actividad
-                activity.sponsors.set(sponsor_instances)
-
-
-
-
-
-
-
-
-# from django.db import transaction
-# from rest_framework.exceptions import ValidationError
-
-# from apps.core.viewsets.core_viewsets import BaseViewSet
-# from apps.activity.api.serializers.actividades_serializers import *
-
-
-# # Vista de los activity en general
-# class ActivityViewSet(BaseViewSet):
-#     serializer_class = ActivitySerializer
-#     model = Activity
-
-#     def get_queryset(self):
-#         """
-#         Devuelve todas las actividades sin filtrar, sin importar el estado de autenticación o el área asignada al usuario.
-#         """
-#         # Devuelve todas las actividades sin ninguna condición adicional
-#         return self.model.objects.all()
-
-#     def perform_create(self, serializer):
-#         # Validar que el nombre sea único
-#         name = self.request.data.get('name')
-#         if Activity.objects.filter(name=name).exists():
-#             raise ValidationError({"detail": f"Ya existe una actividad con el nombre '{name}'."})
-
-#         # Validar que el usuario esté autenticado
-#             user = self.request.user
-#             if not user.is_authenticated:
-#                 raise serializers.ValidationError("El usuario no está autenticado.")
-
-#         # Obtener el área según el rol del usuario
-#         area_name = 'RRPP'
-#         # area_name = user.get_area_name_by_role()
-#         if not area_name:
-#             raise serializers.ValidationError("El rol del usuario no tiene un área asignada.")
-
-#         # Validar que el área existe
-#         area = Area.objects.filter(name=area_name).first()
-#         if not area:
-#             raise serializers.ValidationError(f"El área '{area_name}' no existe.")
-
-#         # Datos de redes sociales
-#         social_network_data = self.request.data.get('social_network', {})
-#         sponsors_data = self.request.data.get('sponsors', [])
-
-#         # Iniciar una transacción
-#         with transaction.atomic():
-#             # Crear SocialNetwork
-#             social_network = None
-#             if social_network_data:
-#                 social_network_fields = {key: value for key, value in social_network_data.items() if value}
-#                 social_network = SocialNetwork.objects.create(**social_network_fields)
-
-#             # Crear actividad asignando el área automáticamente
-#             activity = serializer.save(social_network=social_network, area=area)
-
-#             # Asociar sponsors
-#             if sponsors_data:
-#                 sponsor_instances = []
-#                 for sponsor_data in sponsors_data:
-#                     sponsor_instance, created = Sponsor.objects.get_or_create(
-#                         name=sponsor_data['name'],
-#                         defaults=sponsor_data
-#                     )
-#                     sponsor_instances.append(sponsor_instance)
-
-#                 # Asociar los patrocinadores a la actividad
-#                 activity.sponsors.set(sponsor_instances)
+    @action(detail=False, methods=['get'])
+    def activos(self, request):
+        """
+        Endpoint para obtener solo eventos activos.
+        """
+        eventos = self.model.objects.filter(
+            estado=Evento.Estado.ACTIVA,
+            state=True
+        )
+        serializer = self.get_serializer(eventos, many=True)
+        return Response(serializer.data)
