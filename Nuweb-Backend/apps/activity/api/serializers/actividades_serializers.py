@@ -3,7 +3,7 @@ from apps.activity.models import Evento, Calendario
 from apps.socialnetwork.models import RedSocial
 
 
-class SocialNetworkSerializer(serializers.ModelSerializer):
+class RedSocialSerializer(serializers.ModelSerializer):
     class Meta:
         model = RedSocial
         fields = '__all__'
@@ -16,7 +16,7 @@ class CalendarioSerializer(serializers.ModelSerializer):
 
 
 class EventoSerializer(serializers.ModelSerializer):
-    social_network = SocialNetworkSerializer(read_only=True)
+    social_network = RedSocialSerializer(read_only=True)
     social_network_data = serializers.JSONField(write_only=True, required=False)
     calendarios = CalendarioSerializer(many=True, read_only=True)
     area_nombre = serializers.CharField(source='area.name', read_only=True)

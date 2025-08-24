@@ -1,7 +1,6 @@
 from django.db import models
 
 from apps.core.models.AuditableModel import AuditableModel
-from apps.socialnetwork.models import RedSocial
 
 
 class Area(models.Model):
@@ -28,7 +27,7 @@ class Area(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f'{self.name}'
+        return self.nombre
 
     class Meta:
         verbose_name = 'Área'
@@ -108,7 +107,7 @@ class Rol(AuditableModel):
         verbose_name_plural = 'Roles'
         ordering = ['nivel_jerarquia', 'nombre']
     
-    def _str_(self):
+    def __str__(self):
         return self.nombre
     
     def save(self, *args, **kwargs):

@@ -1,11 +1,9 @@
 from rest_framework import serializers
+from apps.testimony.models import Testimonio   
 
-from apps.testimony.models import *
-
-
-class TestimonySerializer(serializers.ModelSerializer):
+class TestimonioSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Testimony
+        model = Testimonio                      
         exclude = ('state', 'created_date', 'modified_date')
 
     def to_representation(self, instance):
