@@ -1,8 +1,19 @@
 from rest_framework import serializers
 from apps.users.models import CustomUser  # Importa tu modelo CustomUser
-
+from apps.area.models import Member, Area
+from django.utils import timezone
 
 # Serializador de registro de usuario
+ROLE_AREA_MAPPING = {
+    'proyectos': 'Proyectos',
+    'academica': 'Academica',
+    'marketing': 'Marketing',
+    'gth': 'GTH',
+    'relaciones-publicas': 'RRPP',
+    'logistica-y-finanzas': 'LYF',
+}
+
+
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
@@ -32,10 +43,29 @@ class UserSerializer(serializers.ModelSerializer):
         Crea un usuario con el rol predeterminado.
         """
         password = validated_data.pop('password', None)
+        position = validated_data.pop('position', 'asesor')
         user = super().create(validated_data)
         if password:
             user.set_password(password)
             user.save()
+
+        member = Member.objects.create(
+            nombre=user.first_name,
+            estado='Activa',
+            informacion='',
+            foto='',
+            fecha_ingreso='',
+            ciclo_relativo='',
+            rol=position,  
+        )
+
+        # Asignar área según role
+        area_name = ROLE_AREA_MAPPING.get(user.role)
+        if area_name:
+            area = Area.objects.filter(name=area_name).first()
+            if area:
+                member.area.add(area)
+
         return user
 
     def update(self, instance, validated_data):
