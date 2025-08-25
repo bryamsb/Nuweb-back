@@ -36,7 +36,7 @@ class CustomUser(AbstractUser):
 
     # Mapeo de roles a áreas centralizado
     ROLE_AREA_MAPPING = {
-        'proyectos': 'PMO',
+        'proyectos': 'Proyectos',
         'academica': 'Academica',
         'marketing': 'Marketing',
         'gth': 'GTH',
