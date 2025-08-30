@@ -1,0 +1,68 @@
+[
+  {
+    "model": "area.area",
+    "pk": 1,
+    "fields": {
+      "nombre": "Académica",
+      "objetivos": "",
+      "estado": "",
+      "fecha_creacion": "",
+      "imagen": ""
+    }
+  },
+  {
+    "model": "area.area",
+    "pk": 1,
+    "fields": {
+      "nombre": "Proyectos",
+      "objetivos": "",
+      "estado": "",
+      "fecha_creacion": "",
+      "imagen": ""
+    }
+  },
+  {
+    "model": "area.area",
+    "pk": 1,
+    "fields": {
+      "nombre": "Marketing",
+      "objetivos": "",
+      "estado": "",
+      "fecha_creacion": "",
+      "imagen": ""
+    }
+  },
+  {
+    "model": "area.area",
+    "pk": 1,
+    "fields": {
+      "nombre": "GTH",
+      "objetivos": "",
+      "estado": "",
+      "fecha_creacion": "",
+      "imagen": ""
+    }
+  },
+  {
+    "model": "area.area",
+    "pk": 1,
+    "fields": {
+      "nombre": "RRPP",
+      "objetivos": "",
+      "estado": "",
+      "fecha_creacion": "",
+      "imagen": ""
+    }
+  },
+  {
+    "model": "area.area",
+    "pk": 1,
+    "fields": {
+      "nombre": "LyF",
+      "objetivos": "",
+      "estado": "",
+      "fecha_creacion": "",
+      "imagen": ""
+    }
+  }
+]

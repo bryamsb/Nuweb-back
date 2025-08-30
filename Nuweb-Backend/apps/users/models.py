@@ -44,7 +44,7 @@ class CustomUser(AbstractUser):
         'logistica-y-finanzas': 'LYF',
     }
 
-    def get_area_name_by_role(self):
+    def get_area_nombre_by_role(self):
         """
         Retorna el nombre del área asociada al rol.
         """

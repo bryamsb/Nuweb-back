@@ -11,7 +11,7 @@ class ProyectoAdmin(admin.ModelAdmin):
         'area',
         'responsable_display',
         'fecha_inicio',
-        'fecha_culminacion',
+        'fecha_fin',
         'creado',
         'modificado',
     )

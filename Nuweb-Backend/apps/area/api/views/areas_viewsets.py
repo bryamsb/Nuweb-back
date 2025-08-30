@@ -34,7 +34,7 @@ class AreaViewSet(BaseViewSet):
         """
         user = self.request.user
 
-        # Si el usuario no está autenticado, devolver todas las áreas
+        # Si el usuario no está autenticado, retornar todas las áreas
         if not user.is_authenticated:
             return self.model.objects.all()
 
