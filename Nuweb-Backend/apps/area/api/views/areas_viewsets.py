@@ -3,6 +3,8 @@ from apps.area.models import Area
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
+from rest_framework.decorators import action
+from django.shortcuts import get_object_or_404
 
 from apps.area.api.serializers.areas_serializers import *
 from apps.core.viewsets.core_viewsets import BaseViewSet
@@ -73,6 +75,68 @@ class AreaViewSet(BaseViewSet):
         # Asignar el nombre automáticamente y guardar el área
         serializer.save(nombre=area_nombre)
 
+    @action(detail=False, methods=['get'], url_path='simplificado')
+    def simplificado(self, request):
+        """
+        Retorna una lista de áreas activas con solo id y nombre.
+        """
+        queryset = self.model.objects.filter(estado="Activa")
+        serializer = AreaSimpleSerializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['get'], url_path='mi-area')
+    def mi_area(self, request):
+        """
+        Retorna el área asociada al usuario autenticado.
+        Si no está autenticado, retorna un JSON con area = null.
+        """
+        user = request.user
+
+        if not user.is_authenticated:
+            return Response(
+                {
+                    "usuario": "anónimo",
+                    "area": None,
+                    "mensaje": "El usuario no está autenticado."
+                },
+                status=status.HTTP_200_OK
+            )
+
+        # Obtener nombre del área según el rol del usuario
+        area_nombre = user.get_area_nombre_by_role()
+
+        if not area_nombre:
+            return Response(
+                {
+                    "usuario": user.username,
+                    "area": None,
+                    "mensaje": "El usuario no tiene un rol con área asignada."
+                },
+                status=status.HTTP_200_OK
+            )
+
+        area = Area.objects.filter(nombre=area_nombre).first()
+        if not area:
+            return Response(
+                {
+                    "usuario": user.username,
+                    "area": None,
+                    "mensaje": f"No se encontró el área '{area_nombre}'."
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        return Response(
+            {
+                "usuario": user.username,
+                "area": {
+                    "id": area.id,
+                    "nombre": area.nombre
+                }
+            },
+            status=status.HTTP_200_OK
+        )
+
 
 # Vista de la informacion de los miembros
 class MemberViewSet(BaseViewSet):
@@ -120,6 +184,52 @@ class MemberViewSet(BaseViewSet):
         member = serializer.save()
         member.area = area
         member.save()
+
+    @action(detail=True, methods=["post"], url_path="asignar-area")
+    def asignar_area(self, request, pk=None):
+        """
+        Asigna un área a un miembro (aunque ya tenga).
+        Solo puede hacerlo un miembro con rol Presidente o Director.
+        """
+        # El miembro autenticado
+        try:
+            miembro_autenticado = Member.objects.get(user=request.user)
+        except Member.DoesNotExist:
+            return Response(
+                {"detail": "El usuario autenticado no está vinculado a un miembro."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        if miembro_autenticado.rol not in ["Presidente", "Director"]:
+            return Response(
+                {"detail": "No tienes permisos para asignar un área."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        # El miembro al que se le asignará el área
+        miembro_objetivo = get_object_or_404(Member, pk=pk)
+
+        # Verificar que venga el id del área
+        area_id = request.data.get("area_id")
+        if not area_id:
+            return Response(
+                {"detail": "Debes enviar el campo area_id."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        area = get_object_or_404(Area, pk=area_id)
+
+        # Asignación del área
+        miembro_objetivo.area = area
+        miembro_objetivo.save()
+
+        return Response(
+            {
+                "detail": f"Área '{area.nombre}' asignada al miembro '{miembro_objetivo.nombre}'.",
+                "miembro": MemberSerializer(miembro_objetivo).data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class AreaDetailByNameView(APIView):

@@ -36,18 +36,38 @@ class Area(models.Model):
 class Member(AuditableModel):
     id = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=150)
-    estado = models.CharField(max_length=50, choices=[
-        ('activo', 'Activo'),
-        ('inactivo', 'Inactivo'),
-        ('suspendido', 'Suspendido'),
-    ], default='activo')
+
+    estado = models.CharField(
+        max_length=50,
+        choices=[
+            ('activo', 'Activo'),
+            ('inactivo', 'Inactivo'),
+            ('suspendido', 'Suspendido'),
+        ],
+        default='activo'
+    )
+
+    rol = models.CharField(
+        max_length=50,
+        choices=[
+            ('presidente', 'Presidente'),
+            ('director', 'Director'),
+            ('miembro', 'Miembro'),
+        ],
+        default='miembro'
+    )
+
     informacion = models.TextField(null=True, blank=True)
     foto = models.URLField(null=True, blank=True)
     fecha_ingreso = models.DateField(auto_now_add=True)  # se guarda automáticamente la fecha de creación
     ciclo_relativo = models.IntegerField(null=True, blank=True)
 
     # Relaciones
-    area = models.ForeignKey('Area', on_delete=models.CASCADE, related_name='miembros')
+    area = models.ForeignKey(
+        'Area',
+        on_delete=models.CASCADE,
+        related_name='miembros'
+    )
 
     class Meta:
         verbose_name = 'Miembro'

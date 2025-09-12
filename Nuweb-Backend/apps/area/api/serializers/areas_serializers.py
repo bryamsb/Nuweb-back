@@ -13,6 +13,11 @@ class AreaSerializer(serializers.ModelSerializer):
         }
         read_only_fields = ['fecha_creacion']
 
+class AreaSimpleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Area
+        fields = ['id', 'nombre']  # solo estos campos
+
 
 class MemberSerializer(serializers.ModelSerializer):
 
