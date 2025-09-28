@@ -12,10 +12,13 @@ class RedSocial(models.Model):
     def __str__(self):
         return f"Red social {self.pk}"
 
-    # (Opcional) Alias por si quieres exponer 'otro' también:
-    @property
-    def otro(self):
-        return self.other
-    @otro.setter
-    def otro(self, value):
-        self.other = value
+    # Método para obtener todas las redes sociales disponibles
+    def get_social_networks(self):
+        networks = {}
+        if self.facebook:
+            networks['facebook'] = self.facebook
+        if self.linkedin:
+            networks['linkedin'] = self.linkedin
+        if self.otro:
+            networks['otro'] = self.otro
+        return networks

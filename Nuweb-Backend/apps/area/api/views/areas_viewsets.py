@@ -2,6 +2,7 @@ from rest_framework.views import APIView
 from apps.area.models import Area
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
+from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from django.shortcuts import get_object_or_404
@@ -45,7 +46,7 @@ class AreaViewSet(BaseViewSet):
 
         # Aplicar filtro solo si el rol pertenece al mapeo
         if area_nombre:  # Ya se verifica en el método del modelo
-            return self.model.objects.filter(name=area_nombre)
+            return self.model.objects.filter(nombre=area_nombre)
 
         # Si no tiene rol o área, devolver todas las áreas
         return self.model.objects.all()
@@ -69,7 +70,7 @@ class AreaViewSet(BaseViewSet):
             raise serializers.ValidationError("El rol del usuario no tiene un área asignada.")
 
         # Validar si el área ya existe
-        if Area.objects.filter(nmbre=area_nombre).exists():
+        if Area.objects.filter(nombre=area_nombre).exists():
             raise serializers.ValidationError(f"El área '{area_nombre}' ya existe.")
 
         # Asignar el nombre automáticamente y guardar el área
@@ -152,7 +153,7 @@ class MemberViewSet(BaseViewSet):
         if not user.is_authenticated:
             return self.model.objects.none()  # mejor no devolver todos si no está autenticado
 
-        area_name = user.get_area_name_by_role()
+        area_name = user.get_area_nombre_by_role()
         if area_name:
             return self.model.objects.filter(area__nombre=area_name)  # ahora área usa 'nombre'
 
@@ -167,7 +168,7 @@ class MemberViewSet(BaseViewSet):
         if not user.is_authenticated:
             raise serializers.ValidationError("El usuario no está autenticado.")
 
-        area_name = user.get_area_name_by_role()
+        area_name = user.get_area_nombre_by_role()
         if not area_name:
             raise serializers.ValidationError("El rol del usuario no tiene un área asignada.")
 
@@ -249,7 +250,7 @@ class AreaDetailByNameView(APIView):
         nombre = request.query_params.get('nombre')
         if not nombre:
             return Response(
-                {"error": "Parámetro 'name' requerido."},
+                {"error": "Parámetro 'nombre' requerido."},
                 status=status.HTTP_400_BAD_REQUEST
             )
         area = Area.objects.filter(nombre=nombre).first()

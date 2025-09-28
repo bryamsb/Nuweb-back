@@ -8,15 +8,16 @@ class TestimonioSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         return {
-            'name': instance.name,
-            'testimony': instance.testimony,
-            'date': instance.date,
-            'social_network': {
-                'facebook': instance.facebook if instance.facebook else '',
-                'linkedin': instance.linkedin if instance.linkedin else '',
-                'other': instance.other if instance.other else '',
-            },
-            'area': instance.area.name if instance.area else None,
-            'period': instance.period,
-            'degree': instance.degree,
+            'id': instance.id,
+            'nombre': instance.nombre,
+            'testimonio': instance.testimonio,
+            'periodo': instance.periodo,
+            'grado': instance.grado,
+            'foto': instance.foto,
+            'area': instance.area.nombre if instance.area else None,
+            'red_social': {
+                'facebook': instance.red_social.facebook if instance.red_social and instance.red_social.facebook else '',
+                'linkedin': instance.red_social.linkedin if instance.red_social and instance.red_social.linkedin else '',
+                'otro': instance.red_social.otro if instance.red_social and instance.red_social.otro else '',
+            } if instance.red_social else None,
         }
