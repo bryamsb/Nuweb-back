@@ -37,11 +37,11 @@ class CustomUser(AbstractUser):
     # Mapeo de roles a áreas centralizado
     ROLE_AREA_MAPPING = {
         'proyectos': 'Proyectos',
-        'academica': 'Academica',
+        'academica': 'Académica',
         'marketing': 'Marketing',
         'gth': 'GTH',
         'relaciones-publicas': 'RRPP',
-        'logistica-y-finanzas': 'LYF',
+        'logistica-y-finanzas': 'LyF',
     }
 
     def get_area_nombre_by_role(self):

@@ -253,7 +253,17 @@ class AreaDetailByNameView(APIView):
                 {"error": "Parámetro 'nombre' requerido."},
                 status=status.HTTP_400_BAD_REQUEST
             )
+        # Buscar área con coincidencia exacta primero
         area = Area.objects.filter(nombre=nombre).first()
+        
+        # Si no se encuentra, buscar con coincidencia insensible a mayúsculas
+        if not area:
+            area = Area.objects.filter(nombre__iexact=nombre).first()
+        
+        # Si aún no se encuentra, buscar coincidencia parcial
+        if not area:
+            area = Area.objects.filter(nombre__icontains=nombre).first()
+        
         if not area:
             return Response({"error": f"No se encontró el área '{nombre}'."}, status=status.HTTP_404_NOT_FOUND)
 

@@ -1,0 +1,125 @@
+[
+  {
+    "model": "socialnetwork.redsocial",
+    "pk": 2,
+    "fields": {
+      "facebook": "https://facebook.com/juan.perez",
+      "linkedin": "https://linkedin.com/in/juanperez",
+      "otro": "https://instagram.com/juanperez"
+    }
+  },
+  {
+    "model": "socialnetwork.redsocial",
+    "pk": 3,
+    "fields": {
+      "facebook": "https://facebook.com/maria.garcia",
+      "linkedin": "https://linkedin.com/in/mariagarcia",
+      "otro": null
+    }
+  },
+  {
+    "model": "socialnetwork.redsocial",
+    "pk": 4,
+    "fields": {
+      "facebook": null,
+      "linkedin": "https://linkedin.com/in/carloslopez",
+      "otro": "https://twitter.com/carloslopez"
+    }
+  },
+  {
+    "model": "testimony.testimonio",
+    "pk": 4,
+    "fields": {
+      "nombre": "Juan Pérez",
+      "testimonio": "Mi experiencia en el área académica ha sido increíble. He aprendido mucho sobre investigación y desarrollo de proyectos educativos. El ambiente de trabajo es muy colaborativo y siempre hay oportunidades para crecer profesionalmente.",
+      "periodo": "2024-I",
+      "grado": "pregrado",
+      "foto": "https://via.placeholder.com/150x150/4CAF50/FFFFFF?text=JP",
+      "area": 1,
+      "red_social": 2,
+      "state": true,
+      "created_date": "2025-09-28T21:31:51.365943+00:00",
+      "modified_date": "2025-09-28T21:31:51.365975+00:00"
+    }
+  },
+  {
+    "model": "testimony.testimonio",
+    "pk": 5,
+    "fields": {
+      "nombre": "María García",
+      "testimonio": "Trabajar en proyectos ha sido una experiencia enriquecedora. He podido aplicar mis conocimientos técnicos en proyectos reales y he desarrollado habilidades de liderazgo y gestión de equipos.",
+      "periodo": "2024-II",
+      "grado": "egresado",
+      "foto": "https://via.placeholder.com/150x150/2196F3/FFFFFF?text=MG",
+      "area": 2,
+      "red_social": 3,
+      "state": true,
+      "created_date": "2025-09-28T21:31:51.374709+00:00",
+      "modified_date": "2025-09-28T21:31:51.374730+00:00"
+    }
+  },
+  {
+    "model": "testimony.testimonio",
+    "pk": 6,
+    "fields": {
+      "nombre": "Carlos López",
+      "testimonio": "El área de marketing me ha permitido explorar mi creatividad y aprender sobre estrategias digitales. Es un ambiente dinámico donde cada día aprendo algo nuevo sobre comunicación y branding.",
+      "periodo": "2023-II",
+      "grado": "pregrado",
+      "foto": "https://via.placeholder.com/150x150/FF9800/FFFFFF?text=CL",
+      "area": 3,
+      "red_social": 4,
+      "state": true,
+      "created_date": "2025-09-28T21:31:51.377373+00:00",
+      "modified_date": "2025-09-28T21:31:51.377386+00:00"
+    }
+  },
+  {
+    "model": "testimony.testimonio",
+    "pk": 7,
+    "fields": {
+      "nombre": "Ana Rodríguez",
+      "testimonio": "En GTH he desarrollado habilidades de gestión humana y organizacional. El trabajo en equipo y la resolución de conflictos son aspectos que he fortalecido significativamente.",
+      "periodo": "2024-I",
+      "grado": "egresado",
+      "foto": "https://via.placeholder.com/150x150/E91E63/FFFFFF?text=AR",
+      "area": 4,
+      "red_social": 2,
+      "state": true,
+      "created_date": "2025-09-28T21:31:51.380645+00:00",
+      "modified_date": "2025-09-28T21:31:51.380660+00:00"
+    }
+  },
+  {
+    "model": "testimony.testimonio",
+    "pk": 8,
+    "fields": {
+      "nombre": "Luis Martínez",
+      "testimonio": "RRPP me ha enseñado la importancia de las relaciones públicas y la comunicación efectiva. He participado en eventos importantes y he mejorado mis habilidades de networking.",
+      "periodo": "2023-I",
+      "grado": "pregrado",
+      "foto": "https://via.placeholder.com/150x150/9C27B0/FFFFFF?text=LM",
+      "area": 5,
+      "red_social": 3,
+      "state": true,
+      "created_date": "2025-09-28T21:31:51.385462+00:00",
+      "modified_date": "2025-09-28T21:31:51.385481+00:00"
+    }
+  },
+  {
+    "model": "testimony.testimonio",
+    "pk": 9,
+    "fields": {
+      "nombre": "Sofia Herrera",
+      "testimonio": "En LyF he aprendido sobre gestión financiera y logística. Es un área que requiere precisión y análisis detallado, lo cual ha desarrollado mis habilidades analíticas.",
+      "periodo": "2024-II",
+      "grado": "egresado",
+      "foto": "https://via.placeholder.com/150x150/795548/FFFFFF?text=SH",
+      "area": 6,
+      "red_social": 4,
+      "state": true,
+      "created_date": "2025-09-28T21:31:51.389662+00:00",
+      "modified_date": "2025-09-28T21:31:51.389678+00:00"
+    }
+  }
+]
