@@ -48,4 +48,4 @@ class CustomUser(AbstractUser):
         """
         Retorna el nombre del área asociada al rol.
         """
-        return self.ROLE_AREA_MAPPING.get(self.role.lower()) if self.role else None
+        return self.ROLE_AREA_MAPPING.get(self.role.lower()) if self.role else print("El usuario no tiene un rol asignado")

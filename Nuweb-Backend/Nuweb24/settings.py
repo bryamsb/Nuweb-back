@@ -175,7 +175,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'nuweb24',         # Nombre de tu core de datos
         'USER': 'postgres',        # Usuario de la core de datos
-        'PASSWORD': getenv('DB_PASSWORD'),      # Contraseña del usuario en la variable de entorno DB_PASSWORD
+        'PASSWORD': getenv('DB_PASSWORD', '123'),      # Contraseña del usuario en la variable de entorno DB_PASSWORD
         'HOST': 'localhost',       # O la dirección IP de tu servidor de core de datos
         'PORT': '5432',            # El puerto por defecto de PostgreSQL es 5432
     }

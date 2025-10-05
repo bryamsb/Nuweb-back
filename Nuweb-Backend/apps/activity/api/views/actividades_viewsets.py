@@ -74,7 +74,7 @@ class EventoViewSet(BaseViewSet):
             return Response({"error": "Parámetro 'area' requerido"}, status=400)
         
         eventos = self.model.objects.filter(
-            area__name=area_name, 
+            area__nombre=area_name, 
             state=True
         )
         serializer = self.get_serializer(eventos, many=True)

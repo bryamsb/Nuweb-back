@@ -65,7 +65,6 @@ class Evento(AuditableModel):  # Heredar de AuditableModel
         default=Estado.ACTIVA,
         verbose_name='Estado'
     )
-    es_evento = models.BooleanField(default=True, verbose_name='Es evento')
     
     class Meta:
         verbose_name = 'Evento'
