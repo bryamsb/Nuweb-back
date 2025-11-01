@@ -8,12 +8,12 @@ class EventoAdmin(admin.ModelAdmin):
     list_filter = ['tipo', 'estado', 'area', 'created_date']
     search_fields = ['nombre', 'descripcion']
     readonly_fields = ['created_date', 'modified_date']
-    
+
     fieldsets = (
         ('Información básica', {
             'fields': ('nombre', 'tipo', 'descripcion', 'objetivos')
         }),
-        ('Fechas', {
+        ('Fechas (resumen del evento)', {
             'fields': ('fecha_inicio', 'fecha_fin')
         }),
         ('Enlaces y recursos', {
@@ -23,7 +23,7 @@ class EventoAdmin(admin.ModelAdmin):
             'fields': ('area', 'social_network')
         }),
         ('Estado', {
-            'fields': ('estado', 'es_evento')
+            'fields': ('estado',)
         }),
         ('Auditoría', {
             'fields': ('created_date', 'modified_date'),
