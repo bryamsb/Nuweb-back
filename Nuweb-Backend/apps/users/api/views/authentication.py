@@ -1,6 +1,8 @@
 from django.contrib.auth import authenticate, get_user_model
 
 from django.contrib.auth import authenticate
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -13,11 +15,18 @@ from apps.users.api.serializers.users_serializers import UserSerializer, LoginSe
 
 # Vista de registro de usuario
 class RegisterUserAPIView(APIView):
-    #permission_classes = [AllowAny]
-    permission_classes = [RolePermission]
+    permission_classes = [AllowAny]
+    #permission_classes = [RolePermission]
 
+    @swagger_auto_schema(
+        request_body=UserSerializer,
+        responses={
+            201: openapi.Response('Usuario creado exitosamente'),
+            400: openapi.Response('Error de validación')
+        }
+    )
     def post(self, request, *args, **kwargs):
-        serializer = UserSerializer(data=request.data)
+        serializer = UserSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             user = serializer.save()
             return Response({'message': 'User registered successfully'}, status=status.HTTP_201_CREATED)
@@ -30,6 +39,13 @@ User = get_user_model()
 class LoginAPIView(APIView):
     permission_classes = [AllowAny]
 
+    @swagger_auto_schema(
+        request_body=LoginSerializer,
+        responses={
+            200: openapi.Response('Login exitoso'),
+            400: openapi.Response('Credenciales inválidas')
+        }
+    )
     def post(self, request, *args, **kwargs):
         serializer = LoginSerializer(data=request.data)
         if serializer.is_valid():

@@ -73,8 +73,10 @@ AUTH_USER_MODEL = 'users.CustomUser'  # Ruta para autenticar usuarios
 
 
 
+# Configuración de drf-yasg (Swagger)
 SWAGGER_SETTINGS = {
     'DOC_EXPANSION': 'none',
+    'USE_SESSION_AUTH': False,
     'SECURITY_DEFINITIONS': {
         'Bearer': {
             'type': 'apiKey',
@@ -82,8 +84,7 @@ SWAGGER_SETTINGS = {
             'in': 'header',
             'description': 'JWT Authorization header using the Bearer scheme. Ejemplo: "Bearer {token}"',
         }
-    },
-    'USE_SESSION_AUTH': False,  # Desactiva login con cookies
+    }
 }
 
 

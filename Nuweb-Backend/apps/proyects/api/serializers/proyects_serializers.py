@@ -4,26 +4,21 @@ from apps.area.models import Area, Member
 
 
 class ProyectoSerializer(serializers.ModelSerializer):
-    area = serializers.PrimaryKeyRelatedField(queryset=Area.objects.all())
+    area = serializers.PrimaryKeyRelatedField(queryset=Area.objects.all(), required=False)
 
     class Meta:
         model = Proyecto
-        fields = '__all__'
-
-    def update(self, instance, validated_data):
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
-        instance.save()
-        return instance
+        exclude = ('state', 'created_date', 'modified_date')
 
     def to_representation(self, instance):
         return {
             "id": instance.id,
             "nombre": instance.nombre,
             "descripcion": instance.descripcion,
-            "estado": instance.estado,
             "fecha_inicio": instance.fecha_inicio,
-            "fecha_fin": instance.fecha_fin,
+            "fecha_culminacion": instance.fecha_culminacion,
+            "imagen": instance.imagen,
+            "periodo": instance.periodo,
             "area": instance.area.nombre if instance.area else None,
         }
 
@@ -41,5 +36,7 @@ class ParticipacionProyectoSerializer(serializers.ModelSerializer):
             "id": instance.id,
             "proyecto": instance.proyecto.nombre,
             "miembro": str(instance.miembro),
-            "rol": instance.rol,
+            "responsabilidad": instance.responsabilidad,
+            "fecha_ingreso": instance.fecha_ingreso,
+            "estado": instance.estado,
         }

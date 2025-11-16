@@ -62,7 +62,7 @@ class IsRoleAreaOwner(permissions.BasePermission):
             return True
 
         # Obtener el nombre del área según el rol del usuario
-        area_name = user.get_area_name_by_role()
+        area_name = user.get_area_nombre_by_role()
 
         # Verificar si el rol tiene un área asignada
         if not area_name:
@@ -77,10 +77,10 @@ class IsRoleAreaOwner(permissions.BasePermission):
             area = view.get_object()
             # Verificar si es el modelo Area o no
             if isinstance(area, Area):
-                if area.name != area_name:
+                if area.nombre != area_name:
                     raise PermissionDenied("No tienes permiso para editar este modelo Area.")
             else:
-                if area.area != area_name:
+                if area.area.nombre != area_name:
                     raise PermissionDenied("No tienes permiso para editar este modelo.")
 
         # Permitir eliminar objetos de otros modelos si el área corresponde
@@ -88,7 +88,7 @@ class IsRoleAreaOwner(permissions.BasePermission):
             area = view.get_object()
             if isinstance(area, Area):
                 raise PermissionDenied("No tienes permiso para eliminar el modelo Area.")
-            if area.name != area_name:
+            if area.area.nombre != area_name:
                 raise PermissionDenied("No tienes permiso para eliminar este objeto.")
 
         # Bloquear cualquier otro método no contemplado
@@ -116,14 +116,14 @@ class IsRoleAreaOwner(permissions.BasePermission):
 
         # Permitir PUT/PATCH solo si el área del objeto coincide con el rol del usuario
         user = request.user
-        area_name = user.get_area_name_by_role()
+        area_name = user.get_area_nombre_by_role()
 
         # Verificar si el objeto es del modelo Area o no
         if isinstance(obj, Area):
-            if obj.name != area_name:
+            if obj.nombre != area_name:
                 raise PermissionDenied("No tienes permiso para editar este modelo Area.")
         else:
-            if obj.area != area_name:
+            if hasattr(obj, 'area') and hasattr(obj.area, 'nombre') and obj.area.nombre != area_name:
                 raise PermissionDenied("No tienes permiso para editar este modelo.")
 
         return True

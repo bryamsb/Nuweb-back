@@ -19,7 +19,7 @@ class EventoSerializer(serializers.ModelSerializer):
     social_network = RedSocialSerializer(read_only=True)
     social_network_data = serializers.JSONField(write_only=True, required=False)
     calendarios = CalendarioSerializer(many=True, read_only=True)
-    area_nombre = serializers.CharField(source='area.name', read_only=True)
+    area_nombre = serializers.CharField(source='area.nombre', read_only=True)
     
     class Meta:
         model = Evento
@@ -27,7 +27,7 @@ class EventoSerializer(serializers.ModelSerializer):
             'id', 'nombre', 'tipo', 'descripcion', 'objetivos',
             'fecha_inicio', 'fecha_fin', 'registration_link', 'imagen',
             'social_network', 'social_network_data', 'area', 'area_nombre',
-            'estado', 'es_evento', 'calendarios', 'created_date'
+            'estado', 'calendarios', 'created_date'
         ]
         extra_kwargs = {
             'area': {'required': False}
@@ -75,7 +75,6 @@ class EventoSerializer(serializers.ModelSerializer):
             'imagen': data['imagen'],
             'area': data['area_nombre'],
             'estado': data['estado'],
-            'es_evento': data['es_evento'],
             'social_network': {
                 'facebook': getattr(instance.social_network, 'facebook', '') or '',
                 'linkedin': getattr(instance.social_network, 'linkedin', '') or '',

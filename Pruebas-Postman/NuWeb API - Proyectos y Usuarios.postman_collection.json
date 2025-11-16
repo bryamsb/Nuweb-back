@@ -1,0 +1,565 @@
+{
+	"info": {
+		"_postman_id": "6f9115da-5093-417a-908c-c032545d12bd",
+		"name": "NuWeb API - Proyectos y Usuarios",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "45944319",
+		"_collection_link": "https://grey-meteor-2049904.postman.co/workspace/Anthony-Casta%C3%B1eda's-Workspace~cb963eff-41d4-4c5c-8cbc-d6e3f0e8d880/collection/45944319-6f9115da-5093-417a-908c-c032545d12bd?action=share&source=collection_link&creator=45944319"
+	},
+	"item": [
+		{
+			"name": "1. Autenticación",
+			"item": [
+				{
+					"name": "POST Register",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"nuevo_usuario\",\n  \"email\": \"nuevo@test.com\",\n  \"password\": \"password123\",\n  \"password2\": \"password123\",\n  \"first_name\": \"Nuevo\",\n  \"last_name\": \"Usuario\",\n  \"role\": \"proyectos\",\n  \"position\": \"Desarrollador\"\n}"
+						},
+						"url": {
+							"raw": "base_url/users/register/",
+							"host": [
+								"base_url"
+							],
+							"path": [
+								"users",
+								"register",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Parse the JSON response",
+									"var jsonData = pm.response.json();",
+									"",
+									"// Save the access token to environment variable",
+									"pm.environment.set(\"access_token\", jsonData.access);",
+									"",
+									"// Save the refresh token to environment variable",
+									"pm.environment.set(\"refresh_token\", jsonData.refresh);",
+									"",
+									"// Log confirmation (optional)",
+									"console.log(\"Tokens saved to environment:\");",
+									"console.log(\"Access token:\", jsonData.access);",
+									"console.log(\"Refresh token:\", jsonData.refresh);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"username\":\"admin_test\",\"password\":\"admin123\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/users/login/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"login",
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Proyectos",
+			"item": [
+				{
+					"name": "GET Listar Proyectos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/proyects/proyectos/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"proyectos",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET Listar por periodo",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/proyects/proyectos/?periodo=2024-I",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"proyectos",
+								""
+							],
+							"query": [
+								{
+									"key": "periodo",
+									"value": "2024-I"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST Crear (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Proyecto Marketing 2024\",\n  \"descripcion\": \"Campa\\u00f1a de marketing digital\",\n  \"fecha_inicio\": \"2024-01-15\",\n  \"fecha_culminacion\": \"2024-06-30\",\n  \"imagen\": \"https://example.com/marketing.jpg\",\n  \"periodo\": \"2024-I\",\n  \"area\": 3\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/proyects/proyectos/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"proyectos",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST Crear (Rol de Área)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Sistema de Gesti\\u00f3n\",\n  \"descripcion\": \"Sistema para gestionar procesos internos\",\n  \"fecha_inicio\": \"2024-02-01\",\n  \"fecha_culminacion\": \"2024-08-31\",\n  \"imagen\": \"https://example.com/sistema.jpg\",\n  \"periodo\": \"2024-I\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/proyects/proyectos/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"proyectos",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET Por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/proyects/proyectos/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"proyectos",
+								"1",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET Buscar por Nombre",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/proyects/proyectos/by-name/?nombre=Sistema",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"proyectos",
+								"by-name",
+								""
+							],
+							"query": [
+								{
+									"key": "nombre",
+									"value": "Sistema"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET Listar por Área",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/proyects/proyectos/by-area/?area_id=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"proyectos",
+								"by-area",
+								""
+							],
+							"query": [
+								{
+									"key": "area_id",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "PATCH Actualizar",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"descripcion\": \"Descripci\\u00f3n actualizada\",\n  \"periodo\": \"2024-II\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/proyects/proyectos/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"proyectos",
+								"1",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE (no permitido)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/proyects/proyectos/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"proyectos",
+								"1",
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Participaciones",
+			"item": [
+				{
+					"name": "GET Listar Participaciones",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/proyects/participaciones/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"participaciones",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST Crear Participación",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"proyecto\": 1,\n  \"miembro\": 1,\n  \"responsabilidad\": \"Desarrollador Backend\",\n  \"fecha_ingreso\": \"2024-01-20\",\n  \"estado\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/proyects/participaciones/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"participaciones",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET Por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/proyects/participaciones/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"participaciones",
+								"1",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "PATCH Actualizar",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"responsabilidad\": \"Desarrollador Full Stack\",\n  \"estado\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/proyects/participaciones/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"participaciones",
+								"1",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE Eliminar",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/proyects/participaciones/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"proyects",
+								"participaciones",
+								"1",
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Usuarios",
+			"item": [
+				{
+					"name": "GET Listar Usuarios (solo admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET Por ID (propio o admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users/10/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"10",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "PATCH Actualizar Perfil (propio)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"first_name\": \"Nombre Actualizado\",\n  \"email\": \"nuevo@email.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/users/17/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"17",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE Eliminar (propio o admin)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users/17/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"users",
+								"17",
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000"
+		},
+		{
+			"key": "access_token",
+			"value": ""
+		},
+		{
+			"key": "refresh_token",
+			"value": ""
+		}
+	]
+}

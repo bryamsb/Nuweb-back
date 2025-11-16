@@ -23,11 +23,11 @@ class EventoViewSet(BaseViewSet):
             return self.model.objects.filter(state=True)
 
         # Obtener el área del usuario
-        area_name = user.get_area_name_by_role()
+        area_name = user.get_area_nombre_by_role()
         
         if area_name:
             return self.model.objects.filter(
-                area__name=area_name, 
+                area__nombre=area_name, 
                 state=True
             )
 
@@ -50,13 +50,13 @@ class EventoViewSet(BaseViewSet):
             raise ValidationError("El usuario no está autenticado.")
 
         # Obtener área del usuario
-        area_name = user.get_area_name_by_role()
+        area_name = user.get_area_nombre_by_role()
         if not area_name:
             raise ValidationError("El rol del usuario no tiene un área asignada.")
 
         # Validar que el área existe
         try:
-            area = Area.objects.get(name=area_name)
+            area = Area.objects.get(nombre=area_name)
         except Area.DoesNotExist:
             raise ValidationError(f"El área '{area_name}' no existe.")
 

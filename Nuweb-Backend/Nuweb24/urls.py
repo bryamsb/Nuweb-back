@@ -38,6 +38,7 @@ urlpatterns = [
     path('', include(router.urls)),               # << añade rutas del ViewSet
     path('area/', include('apps.area.api.routers')),
     path('activity/', include('apps.activity.api.routers')),
+    path('proyects/', include('apps.proyects.api.routers')),
     path('users/', include('apps.users.api.routers')),
 
     # Auth

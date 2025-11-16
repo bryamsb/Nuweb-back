@@ -23,7 +23,7 @@ class EventoAdmin(admin.ModelAdmin):
             'fields': ('area', 'social_network')
         }),
         ('Estado', {
-            'fields': ('estado', 'es_evento')
+            'fields': ('estado',)
         }),
         ('Auditoría', {
             'fields': ('created_date', 'modified_date'),

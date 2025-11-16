@@ -6,11 +6,11 @@ from django.utils import timezone
 # Serializador de registro de usuario
 ROLE_AREA_MAPPING = {
     'proyectos': 'Proyectos',
-    'academica': 'Academica',
+    'academica': 'Académica',
     'marketing': 'Marketing',
     'gth': 'GTH',
     'relaciones-publicas': 'RRPP',
-    'logistica-y-finanzas': 'LYF',
+    'logistica-y-finanzas': 'LyF',
 }
 
 
@@ -32,9 +32,11 @@ class UserSerializer(serializers.ModelSerializer):
         if value not in valid_roles:
             raise serializers.ValidationError(f"'{value}' no es un rol válido. Opciones: {list(valid_roles)}")
 
-        # Validar que solo el admin pueda editar el rol
+        # Validar que solo el admin pueda editar el rol (excepto al crear)
         if not (user and user.is_authenticated and user.role == 'admin'):
-            raise serializers.ValidationError("No tienes permiso para modificar este campo.")
+            # Solo bloquear si estamos en update, no en create
+            if self.instance is not None:  # self.instance existe solo en update
+                raise serializers.ValidationError("No tienes permiso para modificar este campo.")
 
         return value
 
@@ -49,22 +51,21 @@ class UserSerializer(serializers.ModelSerializer):
             user.set_password(password)
             user.save()
 
-        member = Member.objects.create(
-            nombre=user.first_name,
-            estado='Activa',
-            informacion='',
-            foto='',
-            fecha_ingreso='',
-            ciclo_relativo='',
-            rol=position,  
-        )
-
         # Asignar área según role
         area_name = ROLE_AREA_MAPPING.get(user.role)
+        area = None
         if area_name:
-            area = Area.objects.filter(name=area_name).first()
-            if area:
-                member.area.add(area)
+            area = Area.objects.filter(nombre=area_name).first()
+        
+        # Crear miembro con área asignada
+        member = Member.objects.create(
+            nombre=user.first_name,
+            estado='activo',
+            informacion='',
+            foto='',
+            rol=position,
+            area=area if area else Area.objects.first()  # Si no hay área, usar la primera (fallback)
+        )
 
         return user
 

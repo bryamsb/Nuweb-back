@@ -1,4 +1,6 @@
 from django.contrib.auth import get_user_model
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -10,6 +12,19 @@ from apps.core.models.RevokedToken import RevokedToken
 class LogoutAPIView(APIView):
     permission_classes = [AllowAny]  # Permite acceso sin autenticación
 
+    @swagger_auto_schema(
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=['refresh_token'],
+            properties={
+                'refresh_token': openapi.Schema(type=openapi.TYPE_STRING, description='Refresh token para revocar')
+            }
+        ),
+        responses={
+            200: openapi.Response('Logout exitoso'),
+            400: openapi.Response('Error: token inválido o faltante')
+        }
+    )
     def post(self, request, *args, **kwargs):
         refresh_token = request.data.get('refresh_token')
 

@@ -1,0 +1,86 @@
+[
+  {
+    "model": "proyects.proyecto",
+    "pk": 1,
+    "fields": {
+      "nombre": "Sistema de Gestión Académica",
+      "descripcion": "Plataforma digital para administrar cursos, calificaciones y seguimiento académico de estudiantes en las diferentes áreas de la organización.",
+      "fecha_inicio": "2024-01-15",
+      "fecha_culminacion": "2024-12-31",
+      "imagen": "https://via.placeholder.com/400x300/4CAF50/FFFFFF?text=Sistema+Academico",
+      "periodo": "2024-I",
+      "area": 1,
+      "state": true
+    }
+  },
+  {
+    "model": "proyects.proyecto",
+    "pk": 2,
+    "fields": {
+      "nombre": "Portal de Proyectos Innovadores",
+      "descripcion": "Sistema de gestión para registrar, aprobar y monitorear proyectos innovadores desarrollados por diferentes áreas.",
+      "fecha_inicio": "2024-02-01",
+      "fecha_culminacion": "2025-01-31",
+      "imagen": "https://via.placeholder.com/400x300/2196F3/FFFFFF?text=Proyectos+Innovadores",
+      "periodo": "2024-II",
+      "area": 2,
+      "state": true
+    }
+  },
+  {
+    "model": "proyects.proyecto",
+    "pk": 3,
+    "fields": {
+      "nombre": "Campaña Digital de Posicionamiento",
+      "descripcion": "Estrategia integral de marketing digital para mejorar el posicionamiento de la organización en redes sociales y buscadores.",
+      "fecha_inicio": "2024-06-01",
+      "fecha_culminacion": "2024-11-30",
+      "imagen": "https://via.placeholder.com/400x300/FF9800/FFFFFF?text=Marketing+Digital",
+      "periodo": "2024-II",
+      "area": 3,
+      "state": true
+    }
+  },
+  {
+    "model": "proyects.proyecto",
+    "pk": 4,
+    "fields": {
+      "nombre": "Programa de Capacitación Continua GTH",
+      "descripcion": "Iniciativa para desarrollar habilidades blandas y técnicas del equipo de gestión de talento humano mediante capacitaciones y talleres.",
+      "fecha_inicio": "2023-09-01",
+      "fecha_culminacion": "2024-02-28",
+      "imagen": "https://via.placeholder.com/400x300/E91E63/FFFFFF?text=Capacitacion+GTH",
+      "periodo": "2024-I",
+      "area": 4,
+      "state": true
+    }
+  },
+  {
+    "model": "proyects.proyecto",
+    "pk": 5,
+    "fields": {
+      "nombre": "Red de Networking y RRPP",
+      "descripcion": "Plataforma para establecer y mantener relaciones estratégicas con aliados, patrocinadores y comunidades de interés.",
+      "fecha_inicio": "2024-03-15",
+      "fecha_culminacion": "2024-12-15",
+      "imagen": "https://via.placeholder.com/400x300/9C27B0/FFFFFF?text=Networking+RRPP",
+      "periodo": "2024-I",
+      "area": 5,
+      "state": true
+    }
+  },
+  {
+    "model": "proyects.proyecto",
+    "pk": 6,
+    "fields": {
+      "nombre": "Sistema de Control Financiero LyF",
+      "descripcion": "Herramienta para el seguimiento presupuestario, control de gastos y generación de reportes financieros automatizados.",
+      "fecha_inicio": "2024-01-01",
+      "fecha_culminacion": "2024-10-31",
+      "imagen": "https://via.placeholder.com/400x300/795548/FFFFFF?text=Control+Financiero",
+      "periodo": "2024-II",
+      "area": 6,
+      "state": true
+    }
+  }
+]
