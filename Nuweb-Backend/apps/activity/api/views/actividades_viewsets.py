@@ -1,7 +1,9 @@
+from datetime import datetime
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework import status
 
 from apps.core.viewsets.core_viewsets import BaseViewSet
 from apps.activity.api.serializers.actividades_serializers import EventoSerializer
@@ -15,23 +17,61 @@ class EventoViewSet(BaseViewSet):
 
     def get_queryset(self):
         """
-        Filtra los eventos según el área del usuario autenticado.
+        Filtra los eventos según:
+        - Siempre state=True
+        - Parámetros query:
+            - ?area=NombreDelArea    -> filtra eventos por area.nombre (funciona si no hay usuario autenticado)
+            - ?tipo=TipoValor        -> filtra por campo 'tipo'
+            - ?fecha_inicio=YYYY-MM-DD & ?fecha_fin=YYYY-MM-DD
+                -> filtra eventos que tengan al menos un calendario con fecha_inicio.date dentro del rango
+        - Si no se pasa ?area=... y hay usuario autenticado, usa user.get_area_nombre_by_role()
         """
-        user = self.request.user
+        qs = self.model.objects.filter(state=True)
 
-        if not user.is_authenticated:
-            return self.model.objects.filter(state=True)
+        params = self.request.query_params
 
-        # Obtener el área del usuario
-        area_name = user.get_area_nombre_by_role()
-        
-        if area_name:
-            return self.model.objects.filter(
-                area__nombre=area_name, 
-                state=True
-            )
+        # 1) Área: prioridad al query param 'area'
+        area_param = params.get('area')
+        if not area_param and self.request.user.is_authenticated:
+            # método para obtener el área del usuario
+            area_param = self.request.user.get_area_nombre_by_role()
 
-        return self.model.objects.filter(state=True)
+        if area_param:
+            qs = qs.filter(area__nombre=area_param)
+
+        # 2) Tipo de evento
+        tipo_param = params.get('tipo')
+        if tipo_param:
+            qs = qs.filter(tipo=tipo_param)
+
+        # 3) Rango de fechas (solo fechas). Usamos calendarios__fecha_inicio__date
+        fecha_inicio_param = params.get('fecha_inicio')
+        fecha_fin_param = params.get('fecha_fin')
+
+        if fecha_inicio_param or fecha_fin_param:
+            # parsear y validar formato YYYY-MM-DD
+            try:
+                fecha_inicio = datetime.strptime(fecha_inicio_param, "%Y-%m-%d").date() if fecha_inicio_param else None
+            except (ValueError, TypeError):
+                return self.model.objects.none()  # devuelvo vacío; el endpoint list devolverá 200 con lista vacía
+            try:
+                fecha_fin = datetime.strptime(fecha_fin_param, "%Y-%m-%d").date() if fecha_fin_param else None
+            except (ValueError, TypeError):
+                return self.model.objects.none()
+
+            if fecha_inicio and fecha_fin:
+                if fecha_fin < fecha_inicio:
+                    return self.model.objects.none()
+                qs = qs.filter(
+                    calendarios__fecha_inicio__date__gte=fecha_inicio,
+                    calendarios__fecha_inicio__date__lte=fecha_fin
+                )
+            elif fecha_inicio:
+                qs = qs.filter(calendarios__fecha_inicio__date__gte=fecha_inicio)
+            elif fecha_fin:
+                qs = qs.filter(calendarios__fecha_inicio__date__lte=fecha_fin)
+
+        return qs.distinct()
 
     def perform_create(self, serializer):
         """
@@ -68,15 +108,16 @@ class EventoViewSet(BaseViewSet):
     def por_area(self, request):
         """
         Endpoint para obtener eventos filtrados por área.
+        Parámetro: ?area=NombreDelArea
         """
         area_name = request.query_params.get('area')
         if not area_name:
-            return Response({"error": "Parámetro 'area' requerido"}, status=400)
-        
+            return Response({"error": "Parámetro 'area' requerido"}, status=status.HTTP_400_BAD_REQUEST)
+
         eventos = self.model.objects.filter(
-            area__nombre=area_name, 
+            area__nombre=area_name,
             state=True
-        )
+        ).distinct()
         serializer = self.get_serializer(eventos, many=True)
         return Response(serializer.data)
 
