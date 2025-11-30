@@ -1,0 +1,313 @@
+{
+	"info": {
+		"_postman_id": "a274efcc-307a-4b31-bfe1-f51cda82db60",
+		"name": "NuWeb API - Testimonios",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "45944319",
+		"_collection_link": "https://grey-meteor-2049904.postman.co/workspace/Anthony-Casta%C3%B1eda's-Workspace~cb963eff-41d4-4c5c-8cbc-d6e3f0e8d880/collection/45944319-a274efcc-307a-4b31-bfe1-f51cda82db60?action=share&source=collection_link&creator=45944319"
+	},
+	"item": [
+		{
+			"name": "5. Testimonios",
+			"item": [
+				{
+					"name": "GET Listar Testimonios",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/testimonios/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"testimonios",
+								""
+							]
+						},
+						"description": "Lista todos los testimonios activos. Soporta filtros opcionales mediante query parameters."
+					},
+					"response": []
+				},
+				{
+					"name": "GET Filtrar por Área (ID)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/testimonios/?area=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"testimonios",
+								""
+							],
+							"query": [
+								{
+									"key": "area",
+									"value": "1",
+									"description": "ID del área (también acepta 'area_id')"
+								}
+							]
+						},
+						"description": "Filtra testimonios por ID de área. También acepta el parámetro 'area_id'."
+					},
+					"response": []
+				},
+				{
+					"name": "GET Filtrar por Área (Nombre)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/testimonios/?area_nombre=Proyectos",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"testimonios",
+								""
+							],
+							"query": [
+								{
+									"key": "area_nombre",
+									"value": "Proyectos",
+									"description": "Nombre del área (búsqueda insensible a mayúsculas)"
+								}
+							]
+						},
+						"description": "Filtra testimonios por nombre de área. La búsqueda es insensible a mayúsculas."
+					},
+					"response": []
+				},
+				{
+					"name": "GET Filtrar por Período",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/testimonios/?periodo=2024-I",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"testimonios",
+								""
+							],
+							"query": [
+								{
+									"key": "periodo",
+									"value": "2024-I",
+									"description": "Período en formato YYYY-T (también acepta 'period'). Ejemplos: 2024-I, 2024-II, 2025-I"
+								}
+							]
+						},
+						"description": "Filtra testimonios por período. Formato: YYYY-T (ej: 2024-I, 2024-II). También acepta el parámetro 'period'."
+					},
+					"response": []
+				},
+				{
+					"name": "GET Filtrar por Grado",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/testimonios/?grado=pregrado",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"testimonios",
+								""
+							],
+							"query": [
+								{
+									"key": "grado",
+									"value": "pregrado",
+									"description": "Grado académico: 'pregrado' o 'egresado' (también acepta 'degree')"
+								}
+							]
+						},
+						"description": "Filtra testimonios por grado académico. Valores: 'pregrado' o 'egresado'. También acepta el parámetro 'degree'."
+					},
+					"response": []
+				},
+				{
+					"name": "GET Filtrar Múltiples Parámetros",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/testimonios/?area_nombre=Proyectos&periodo=2024-I&grado=pregrado",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"testimonios",
+								""
+							],
+							"query": [
+								{
+									"key": "area_nombre",
+									"value": "Proyectos"
+								},
+								{
+									"key": "periodo",
+									"value": "2024-I"
+								},
+								{
+									"key": "grado",
+									"value": "pregrado"
+								}
+							]
+						},
+						"description": "Ejemplo de filtrado combinando múltiples parámetros de filtro."
+					},
+					"response": []
+				},
+				{
+					"name": "GET Por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/testimonios/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"testimonios",
+								"1",
+								""
+							]
+						},
+						"description": "Obtiene un testimonio específico por su ID."
+					},
+					"response": []
+				},
+				{
+					"name": "POST Crear Testimonio",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Juan Pérez\",\n  \"testimonio\": \"Mi experiencia en NuWeb ha sido excelente. He aprendido mucho sobre desarrollo web y trabajo en equipo.\",\n  \"periodo\": \"2024-I\",\n  \"grado\": \"pregrado\",\n  \"foto\": \"https://example.com/foto.jpg\",\n  \"area\": 1,\n  \"red_social\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/testimonios/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"testimonios",
+								""
+							]
+						},
+						"description": "Crea un nuevo testimonio con todos los campos. Campos requeridos: 'nombre', 'testimonio', 'periodo', 'grado', 'foto', 'area'. Campo opcional: 'red_social'."
+					},
+					"response": []
+				},
+				{
+					"name": "PATCH Actualizar Testimonio",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"testimonio\": \"Testimonio actualizado con más detalles sobre mi experiencia.\",\n  \"grado\": \"egresado\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/testimonios/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"testimonios",
+								"1",
+								""
+							]
+						},
+						"description": "Actualiza parcialmente un testimonio. Solo se envían los campos que se desean modificar."
+					},
+					"response": []
+				},
+				{
+					"name": "PUT Actualizar Testimonio",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Juan Pérez Actualizado\",\n  \"testimonio\": \"Nuevo testimonio completo\",\n  \"periodo\": \"2024-II\",\n  \"grado\": \"egresado\",\n  \"foto\": \"https://example.com/nueva-foto.jpg\",\n  \"area\": 2,\n  \"red_social\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/testimonios/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"testimonios",
+								"1",
+								""
+							]
+						},
+						"description": "Actualiza completamente un testimonio. Todos los campos deben ser enviados."
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE Eliminar Testimonio",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/testimonios/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"testimonios",
+								"1",
+								""
+							]
+						},
+						"description": "Elimina un testimonio. Realiza un soft delete (cambia state=False)."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

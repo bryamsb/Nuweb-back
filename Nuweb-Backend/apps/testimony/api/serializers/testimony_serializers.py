@@ -5,6 +5,15 @@ class TestimonioSerializer(serializers.ModelSerializer):
     class Meta:
         model = Testimonio                      
         exclude = ('state', 'created_date', 'modified_date')
+        extra_kwargs = {
+            'nombre': {'required': True},
+            'testimonio': {'required': True},
+            'periodo': {'required': True},
+            'grado': {'required': True},
+            'foto': {'required': True},
+            'area': {'required': True},
+            'red_social': {'required': False}
+        }
 
     def to_representation(self, instance):
         return {
