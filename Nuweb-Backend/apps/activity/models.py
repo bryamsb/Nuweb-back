@@ -33,12 +33,12 @@ class Evento(AuditableModel):
     fecha_inicio = models.DateField(blank=True, null=True, verbose_name='Fecha de inicio')
     fecha_fin = models.DateField(blank=True, null=True, verbose_name='Fecha de fin')
 
-    # Enlaces y recursos
-    registration_link = models.URLField(
+    # Enlaces y recursos (renombrado)
+    link_inscripcion = models.URLField(
         blank=True,
         null=True,
         validators=[URLValidator()],
-        verbose_name='Enlace de registro'
+        verbose_name='Link de inscripción'
     )
     imagen = models.URLField(blank=True, null=True, verbose_name='Imagen')
 
@@ -103,6 +103,14 @@ class Calendario(AuditableModel):
         verbose_name='Ubicación'
     )
     es_virtual = models.BooleanField(default=False, verbose_name='Es virtual')
+
+    # Nuevo campo: link de reunión
+    link_reunion = models.URLField(
+        blank=True,
+        null=True,
+        validators=[URLValidator()],
+        verbose_name='Link de reunión'
+    )
 
     class Meta:
         verbose_name = 'Evento en calendario'

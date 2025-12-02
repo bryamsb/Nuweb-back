@@ -17,7 +17,7 @@ class EventoAdmin(admin.ModelAdmin):
             'fields': ('fecha_inicio', 'fecha_fin')
         }),
         ('Enlaces y recursos', {
-            'fields': ('registration_link', 'imagen')
+            'fields': ('link_inscripcion', 'imagen')
         }),
         ('Relaciones', {
             'fields': ('area', 'social_network')
@@ -34,7 +34,16 @@ class EventoAdmin(admin.ModelAdmin):
 
 @admin.register(Calendario)
 class CalendarioAdmin(admin.ModelAdmin):
-    list_display = ['evento', 'fecha_inicio', 'fecha_fin', 'ubicacion', 'es_virtual']
+    list_display = ['evento', 'fecha_inicio', 'fecha_fin', 'ubicacion', 'es_virtual', 'link_reunion']
     list_filter = ['es_virtual', 'fecha_inicio']
     search_fields = ['evento__nombre', 'ubicacion']
     readonly_fields = ['created_date', 'modified_date']
+    fieldsets = (
+        (None, {
+            'fields': ('evento', 'fecha_inicio', 'fecha_fin', 'ubicacion', 'es_virtual', 'link_reunion')
+        }),
+        ('Auditoría', {
+            'fields': ('created_date', 'modified_date'),
+            'classes': ('collapse',)
+        }),
+    )

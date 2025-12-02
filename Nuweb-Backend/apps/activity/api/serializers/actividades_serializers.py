@@ -16,7 +16,7 @@ class CalendarioSerializer(serializers.ModelSerializer):
         model = Calendario
         fields = [
             'id', 'evento', 'fecha_inicio', 'fecha_fin',
-            'ubicacion', 'es_virtual', 'created_date', 'duracion_horas'
+            'ubicacion', 'es_virtual', 'link_reunion', 'created_date', 'duracion_horas'
         ]
         read_only_fields = ['created_date']
 
@@ -34,7 +34,7 @@ class EventoSerializer(serializers.ModelSerializer):
         model = Evento
         fields = [
             'id', 'nombre', 'tipo', 'descripcion', 'objetivos',
-            'fecha_inicio', 'fecha_fin', 'registration_link', 'imagen',
+            'fecha_inicio', 'fecha_fin', 'link_inscripcion', 'imagen',
             'social_network', 'social_network_data', 'area', 'area_nombre',
             'estado', 'calendarios', 'created_date'
         ]
@@ -78,7 +78,7 @@ class EventoSerializer(serializers.ModelSerializer):
             'objetivos': data.get('objetivos'),
             'fecha_inicio': data.get('fecha_inicio'),
             'fecha_fin': data.get('fecha_fin'),
-            'registration_link': data.get('registration_link'),
+            'link_inscripcion': data.get('link_inscripcion'),
             'imagen': data.get('imagen'),
             'area': data.get('area_nombre'),
             'estado': data.get('estado'),

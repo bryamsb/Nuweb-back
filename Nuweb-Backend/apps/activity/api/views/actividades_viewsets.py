@@ -16,119 +16,89 @@ class EventoViewSet(BaseViewSet):
     model = Evento
 
     def get_queryset(self):
-        """
-        Filtra los eventos según:
-        - Siempre state=True
-        - Parámetros query:
-            - ?area=NombreDelArea    -> filtra eventos por area.name (funciona si no hay usuario autenticado)
-            - ?tipo=TipoValor        -> filtra por campo 'tipo'
-            - ?fecha_inicio=YYYY-MM-DD & ?fecha_fin=YYYY-MM-DD
-                -> filtra eventos que tengan al menos un calendario con fecha_inicio.date dentro del rango
-        - Si no se pasa ?area=... y hay usuario autenticado, usa user.get_area_name_by_role()
-        """
         qs = self.model.objects.filter(state=True)
-
         params = self.request.query_params
 
-        # 1) Área: prioridad al query param 'area'
+        # 1) Nombre
+        nombre = params.get('nombre')
+        if nombre:
+            qs = qs.filter(nombre__icontains=nombre)
+
+        # 2) Área
         area_param = params.get('area')
         if not area_param and self.request.user.is_authenticated:
-            # método que ya usabas para obtener el área del usuario
             area_param = self.request.user.get_area_name_by_role()
 
         if area_param:
-            qs = qs.filter(area__name=area_param)
+            qs = qs.filter(area__name__icontains=area_param)
 
-        # 2) Tipo de evento
+        # 3) Tipo
         tipo_param = params.get('tipo')
         if tipo_param:
             qs = qs.filter(tipo=tipo_param)
 
-        # 3) Rango de fechas (solo fechas). Usamos calendarios__fecha_inicio__date
+        # 4) Rango de fechas (solapamiento real)
         fecha_inicio_param = params.get('fecha_inicio')
         fecha_fin_param = params.get('fecha_fin')
 
         if fecha_inicio_param or fecha_fin_param:
-            # parsear y validar formato YYYY-MM-DD
             try:
                 fecha_inicio = datetime.strptime(fecha_inicio_param, "%Y-%m-%d").date() if fecha_inicio_param else None
-            except (ValueError, TypeError):
-                return self.model.objects.none()  # devuelvo vacío; el endpoint list devolverá 200 con lista vacía
-            try:
                 fecha_fin = datetime.strptime(fecha_fin_param, "%Y-%m-%d").date() if fecha_fin_param else None
             except (ValueError, TypeError):
-                return self.model.objects.none()
+                qs = qs.filter(pk__isnull=True)
+                return qs
 
+            if fecha_inicio and fecha_fin and fecha_fin < fecha_inicio:
+                qs = qs.filter(pk__isnull=True)
+                return qs
+
+            # Lógica de solapamiento correcta
             if fecha_inicio and fecha_fin:
-                if fecha_fin < fecha_inicio:
-                    return self.model.objects.none()
                 qs = qs.filter(
-                    calendarios__fecha_inicio__date__gte=fecha_inicio,
-                    calendarios__fecha_inicio__date__lte=fecha_fin
+                    calendarios__fecha_inicio__date__lte=fecha_fin,
+                    calendarios__fecha_fin__date__gte=fecha_inicio
                 )
             elif fecha_inicio:
-                qs = qs.filter(calendarios__fecha_inicio__date__gte=fecha_inicio)
+                qs = qs.filter(calendarios__fecha_fin__date__gte=fecha_inicio)
             elif fecha_fin:
                 qs = qs.filter(calendarios__fecha_inicio__date__lte=fecha_fin)
 
         return qs.distinct()
 
     def perform_create(self, serializer):
-        """
-        Crea un nuevo evento asignando automáticamente el área del usuario.
-        """
-        # Validar nombre único
         nombre = self.request.data.get('nombre')
         if Evento.objects.filter(nombre=nombre, state=True).exists():
-            raise ValidationError({
-                "detail": f"Ya existe un evento con el nombre '{nombre}'."
-            })
+            raise ValidationError({"detail": f"Ya existe un evento con el nombre '{nombre}'."})
 
-        # Validar usuario autenticado
         user = self.request.user
         if not user.is_authenticated:
             raise ValidationError("El usuario no está autenticado.")
 
-        # Obtener área del usuario
         area_name = user.get_area_name_by_role()
         if not area_name:
             raise ValidationError("El rol del usuario no tiene un área asignada.")
 
-        # Validar que el área existe
         try:
             area = Area.objects.get(name=area_name)
         except Area.DoesNotExist:
             raise ValidationError(f"El área '{area_name}' no existe.")
 
-        # Guardar con el área asignada
         with transaction.atomic():
             serializer.save(area=area)
 
     @action(detail=False, methods=['get'])
     def por_area(self, request):
-        """
-        Endpoint para obtener eventos filtrados por área.
-        Parámetro: ?area=NombreDelArea
-        """
         area_name = request.query_params.get('area')
         if not area_name:
             return Response({"error": "Parámetro 'area' requerido"}, status=status.HTTP_400_BAD_REQUEST)
 
-        eventos = self.model.objects.filter(
-            area__name=area_name,
-            state=True
-        ).distinct()
+        eventos = self.model.objects.filter(area__name=area_name, state=True).distinct()
         serializer = self.get_serializer(eventos, many=True)
         return Response(serializer.data)
 
     @action(detail=False, methods=['get'])
     def activos(self, request):
-        """
-        Endpoint para obtener solo eventos activos.
-        """
-        eventos = self.model.objects.filter(
-            estado=Evento.Estado.ACTIVA,
-            state=True
-        )
+        eventos = self.model.objects.filter(estado=Evento.Estado.ACTIVA, state=True)
         serializer = self.get_serializer(eventos, many=True)
         return Response(serializer.data)
