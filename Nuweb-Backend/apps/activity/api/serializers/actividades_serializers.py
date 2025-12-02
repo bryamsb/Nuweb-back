@@ -28,7 +28,7 @@ class EventoSerializer(serializers.ModelSerializer):
     social_network = RedSocialSerializer(read_only=True)
     social_network_data = serializers.JSONField(write_only=True, required=False)
     calendarios = CalendarioSerializer(many=True, read_only=True)
-    area_nombre = serializers.CharField(source='area.name', read_only=True)
+    area_nombre = serializers.CharField(source='area.nombre', read_only=True)
 
     class Meta:
         model = Evento

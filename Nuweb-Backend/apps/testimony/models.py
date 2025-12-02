@@ -15,16 +15,16 @@ class Testimonio(AuditableModel):
     ]
 
     nombre = models.CharField(max_length=150)
-    testimonio = models.TextField(blank=True, null=True)
-    periodo = models.CharField(max_length=30, blank=True, null=True, choices=PERIOD_CHOICES)
-    grado = models.CharField(max_length=30, blank=True, null=True, choices=DEGREE_CHOICES)
-    foto = models.URLField(blank=True, null=True)
+    testimonio = models.TextField()
+    periodo = models.CharField(max_length=30, choices=PERIOD_CHOICES)
+    grado = models.CharField(max_length=30, choices=DEGREE_CHOICES)
+    foto = models.URLField()
 
     area = models.ForeignKey(
         "area.Area",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
+        on_delete=models.PROTECT,
+        null=False,
+        blank=False,
         related_name="testimonios",
         db_column="area_id",
     )

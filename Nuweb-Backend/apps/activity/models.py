@@ -57,7 +57,7 @@ class Evento(AuditableModel):
         verbose_name='Área'
     )
 
-    # Estado y tipo
+    # Estado
     estado = models.CharField(
         max_length=10,
         choices=Estado.choices,
