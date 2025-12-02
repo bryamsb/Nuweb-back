@@ -1,0 +1,121 @@
+{
+  "info": {
+    "name": "Eventos API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Listar eventos",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/eventos/"
+      }
+    },
+    {
+      "name": "Crear evento",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Conferencia IA 2025\",\n  \"tipo\": \"Conferencia\",\n  \"descripcion\": \"Evento sobre inteligencia artificial.\",\n  \"objetivos\": \"Difundir avances recientes.\",\n  \"fecha_inicio\": \"2025-04-10\",\n  \"fecha_fin\": \"2025-04-12\",\n  \"link_inscripcion\": \"https://evento.com/inscripcion\",\n  \"imagen\": \"https://evento.com/img.jpg\",\n  \"social_network_data\": {\n    \"facebook\": \"https://facebook.com/iaevent\",\n    \"linkedin\": \"https://linkedin.com/iaevent\",\n    \"other\": \"https://tiktok.com/iaevent\"\n  }\n}"
+        },
+        "url": "{{base_url}}/eventos/"
+      }
+    },
+    {
+      "name": "Obtener evento",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/eventos/1/"
+      }
+    },
+    {
+      "name": "Actualizar evento",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"descripcion\": \"Actualizando descripción del evento\",\n  \"estado\": \"Inactiva\"\n}"
+        },
+        "url": "{{base_url}}/eventos/1/"
+      }
+    },
+    {
+      "name": "Eliminar evento",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/eventos/1/"
+      }
+    },
+    {
+      "name": "Eventos activos",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/eventos/activos/"
+      }
+    },
+    {
+      "name": "Eventos por área",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/eventos/por_area/?area=Ingeniería",
+          "query": [
+            {
+              "key": "area",
+              "value": "Ingeniería"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Filtrar por fechas",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/eventos/?fecha_inicio=2025-04-10&fecha_fin=2025-04-12",
+          "query": [
+            {
+              "key": "fecha_inicio",
+              "value": "2025-04-10"
+            },
+            {
+              "key": "fecha_fin",
+              "value": "2025-04-12"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Crear calendario",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"evento\": 1,\n  \"fecha_inicio\": \"2025-04-10T10:00:00\",\n  \"fecha_fin\": \"2025-04-10T12:00:00\",\n  \"ubicacion\": \"Auditorio Central\",\n  \"es_virtual\": false\n}"
+        },
+        "url": "{{base_url}}/calendarios/"
+      }
+    }
+  ]
+}

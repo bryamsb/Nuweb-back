@@ -38,10 +38,10 @@ class EventoViewSet(BaseViewSet):
         # 2) Área (prioridad al query param 'area')
         area_param = params.get('area')
         if not area_param and self.request.user.is_authenticated:
-            area_param = self.request.user.get_area_name_by_role()
+            area_param = self.request.user.get_area_nombre_by_role()
 
         if area_param:
-            qs = qs.filter(area__name__icontains=area_param)
+            qs = qs.filter(area__nombre__icontains=area_param)
 
         # 3) Tipo (exact match)
         tipo_param = params.get('tipo')
@@ -94,15 +94,15 @@ class EventoViewSet(BaseViewSet):
             raise ValidationError("El usuario no está autenticado.")
 
         # Obtener área del usuario
-        area_name = user.get_area_name_by_role()
-        if not area_name:
+        area_nombre = user.get_area_nombre_by_role()
+        if not area_nombre:
             raise ValidationError("El rol del usuario no tiene un área asignada.")
 
         # Validar que el área existe
         try:
-            area = Area.objects.get(name=area_name)
+            area = Area.objects.get(nombre=area_nombre)
         except Area.DoesNotExist:
-            raise ValidationError(f"El área '{area_name}' no existe.")
+            raise ValidationError(f"El área '{area_nombre}' no existe.")
 
         # Guardar con el área asignada
         with transaction.atomic():
@@ -115,12 +115,12 @@ class EventoViewSet(BaseViewSet):
         Parámetro: ?area=NombreDelArea
         (Sigue disponible por compatibilidad)
         """
-        area_name = request.query_params.get('area')
-        if not area_name:
+        area_nombre = request.query_params.get('area')
+        if not area_nombre:
             return Response({"error": "Parámetro 'area' requerido"}, status=status.HTTP_400_BAD_REQUEST)
 
         eventos = self.model.objects.filter(
-            area__name=area_name,
+            area__nombre=area_nombre,
             state=True
         ).distinct()
         serializer = self.get_serializer(eventos, many=True)
