@@ -80,6 +80,7 @@ class EventoViewSet(BaseViewSet):
     def perform_create(self, serializer):
         """
         Crea un nuevo evento asignando automáticamente el área del usuario.
+        Si el usuario es admin y envía un área, usa esa área.
         """
         # Validar nombre único
         nombre = self.request.data.get('nombre')
@@ -93,16 +94,32 @@ class EventoViewSet(BaseViewSet):
         if not user.is_authenticated:
             raise ValidationError("El usuario no está autenticado.")
 
-        # Obtener área del usuario
-        area_nombre = user.get_area_nombre_by_role()
-        if not area_nombre:
-            raise ValidationError("El rol del usuario no tiene un área asignada.")
-
-        # Validar que el área existe
-        try:
-            area = Area.objects.get(nombre=area_nombre)
-        except Area.DoesNotExist:
-            raise ValidationError(f"El área '{area_nombre}' no existe.")
+        # Determinar qué área usar
+        area = None
+        
+        # Si el usuario es admin y envía un área, usar esa área
+        if user.role == 'admin' and self.request.data.get('area'):
+            area_id = self.request.data.get('area')
+            try:
+                # El área puede venir como ID (número) o como nombre (string)
+                if isinstance(area_id, (int, str)) and str(area_id).isdigit():
+                    # Es un ID numérico
+                    area = Area.objects.get(id=int(area_id), estado='Activa')
+                else:
+                    # Es un nombre, buscar por nombre
+                    area = Area.objects.get(nombre=area_id, estado='Activa')
+            except (Area.DoesNotExist, ValueError, TypeError):
+                raise ValidationError(f"El área con ID '{area_id}' no existe o no está activa.")
+        else:
+            # Para usuarios no-admin, usar el área del usuario
+            area_nombre = user.get_area_nombre_by_role()
+            if not area_nombre:
+                raise ValidationError("El rol del usuario no tiene un área asignada.")
+            
+            try:
+                area = Area.objects.get(nombre=area_nombre)
+            except Area.DoesNotExist:
+                raise ValidationError(f"El área '{area_nombre}' no existe.")
 
         # Guardar con el área asignada
         with transaction.atomic():
