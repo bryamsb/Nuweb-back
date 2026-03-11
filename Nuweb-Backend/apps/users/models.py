@@ -12,6 +12,7 @@ class CustomUser(AbstractUser):
         ('gth', 'GTH'),
         ('relaciones-publicas', 'Relaciones Públicas'),
         ('logistica-y-finanzas', 'Logistica y finanzas'),
+        ('externo', 'Externo'),
     )
 
     role = models.CharField(

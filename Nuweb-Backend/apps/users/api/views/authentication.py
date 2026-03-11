@@ -49,11 +49,11 @@ class LoginAPIView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = LoginSerializer(data=request.data)
         if serializer.is_valid():
-            user = authenticate(username=serializer.validated_data['username'],
-                                password=serializer.validated_data['password'])
+            username = serializer.validated_data['username']
+            password = serializer.validated_data['password']
+            user = authenticate(username=username, password=password)
             if user:
                 user = User.objects.get(id=user.id)
-                # Generar los tokens de acceso y refresco
                 refresh = RefreshToken.for_user(user)
                 return Response({
                     'refresh': str(refresh),
@@ -61,5 +61,16 @@ class LoginAPIView(APIView):
                     'user': user.username,
                     'role': user.role or 'no-role',
                 })
-            return Response({'detail': 'Invalid credentials'}, status=400)
+            # Indicar si el error es por usuario o contraseña
+            try:
+                User.objects.get(username=username)
+                return Response({
+                    'field': 'password',
+                    'detail': 'Contraseña incorrecta.'
+                }, status=400)
+            except User.DoesNotExist:
+                return Response({
+                    'field': 'username',
+                    'detail': 'Usuario no encontrado.'
+                }, status=400)
         return Response(serializer.errors, status=400)

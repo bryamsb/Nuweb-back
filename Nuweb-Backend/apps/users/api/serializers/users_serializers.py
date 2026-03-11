@@ -42,7 +42,8 @@ class UserSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         """
-        Crea un usuario con el rol predeterminado.
+        Crea un usuario. Solo crea Member para miembros (admin y roles de área).
+        Los externos no tienen Member asociado.
         """
         password = validated_data.pop('password', None)
         position = validated_data.pop('position', 'asesor')
@@ -51,21 +52,18 @@ class UserSerializer(serializers.ModelSerializer):
             user.set_password(password)
             user.save()
 
-        # Asignar área según role
-        area_name = ROLE_AREA_MAPPING.get(user.role)
-        area = None
-        if area_name:
-            area = Area.objects.filter(nombre=area_name).first()
-        
-        # Crear miembro con área asignada
-        member = Member.objects.create(
-            nombre=user.first_name,
-            estado='activo',
-            informacion='',
-            foto='',
-            rol=position,
-            area=area if area else Area.objects.first()  # Si no hay área, usar la primera (fallback)
-        )
+        # Solo crear Member para miembros (admin y roles de área), no para externos
+        if user.role != 'externo':
+            area_name = ROLE_AREA_MAPPING.get(user.role)
+            area = Area.objects.filter(nombre=area_name).first() if area_name else None
+            Member.objects.create(
+                nombre=user.first_name,
+                estado='activo',
+                informacion='',
+                foto='',
+                rol=position,
+                area=area if area else Area.objects.first()
+            )
 
         return user
 
