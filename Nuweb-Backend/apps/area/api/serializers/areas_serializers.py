@@ -1,22 +1,28 @@
 from rest_framework import serializers
-
 from apps.area.models import *
 
+
 class AreaSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Area
         fields = '__all__'
         extra_kwargs = {
-            'nombre': {'required': True},
-            'estado': {'default': 'Activa'},
-            'imagen': {'required': False},
+            'name': {'required': True},
+            'status': {'default': 'Active'},
+            'image': {'required': False},
         }
-        read_only_fields = ['fecha_creacion']
+        read_only_fields = ['created_date']
 
+
+# -----------------------------
+# EXTRA DEL REPO (SE MANTIENE)
+# -----------------------------
 class AreaSimpleSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Area
-        fields = ['id', 'nombre']  # solo estos campos
+        fields = ['id', 'name']
 
 
 class MemberSerializer(serializers.ModelSerializer):
@@ -24,54 +30,60 @@ class MemberSerializer(serializers.ModelSerializer):
     class Meta:
         model = Member
         exclude = ('created_date', 'modified_date', 'state')
+
         extra_kwargs = {
-            'area': {'required': False},  # Se asigna automáticamente
-            'rol': {'required': True},    # Debe ser obligatorio
+            'area': {'required': False},  # se asigna automáticamente
+            'role': {'required': True},   # útil del repo
         }
 
     def create(self, validated_data):
-        # Obtener el usuario actual
+
         user = self.context['request'].user
 
-        # Obtener el área asignada al usuario
-        area_nombre = user.get_area_nombre_by_role()
-        if not area_nombre:
-            raise serializers.ValidationError("El rol del usuario no tiene un área asignada.")
+        area_name = user.get_area_name_by_role()
 
-        # Validar si el área existe
-        area = Area.objects.filter(name=area_nombre).first()
+        if not area_name:
+            raise serializers.ValidationError(
+                "El rol del usuario no tiene un área asignada."
+            )
+
+        area = Area.objects.filter(name=area_name).first()
+
         if not area:
-            raise serializers.ValidationError(f"El área '{area_nombre}' no existe.")
+            raise serializers.ValidationError(
+                f"El área '{area_name}' no existe."
+            )
 
-        # Crear el miembro y asignar el área automáticamente
         member = super().create(validated_data)
-        member.area = area
-        member.save()
+
+        # tu lógica ManyToMany
+        member.area.add(area)
 
         return member
 
     def update(self, instance, validated_data):
-        instance.nombre = validated_data.get('nombre', instance.nombre)
-        instance.estado = validated_data.get('estado', instance.estado)
-        instance.informacion = validated_data.get('informacion', instance.informacion)
-        instance.foto = validated_data.get('foto', instance.foto)
-        instance.fecha_ingreso = validated_data.get('fecha_ingreso', instance.fecha_ingreso)
-        instance.ciclo_relativo = validated_data.get('ciclo_relativo', instance.ciclo_relativo)
-        instance.rol = validated_data.get('rol', instance.rol)
-        instance.area = validated_data.get('area', instance.area)
+
+        instance.name = validated_data.get('name', instance.name)
+        instance.last_name = validated_data.get('last_name', instance.last_name)
+        instance.position = validated_data.get('position', instance.position)
+        instance.info = validated_data.get('info', instance.info)
+        instance.photo = validated_data.get('photo', instance.photo)
 
         instance.save()
+
         return instance
 
     def to_representation(self, instance):
+
+        area = instance.area.first()
+
         return {
             'id': instance.id,
-            'nombre': instance.nombre,
-            'estado': instance.estado,
-            'informacion': instance.informacion,
-            'foto': instance.foto if instance.foto else '',
-            'fecha_ingreso': instance.fecha_ingreso.strftime("%Y-%m-%d") if instance.fecha_ingreso else None,
-            'ciclo_relativo': instance.ciclo_relativo,
-            'rol': instance.rol.nombre if instance.rol else None,
-            'area': instance.area.name if instance.area else None,
+            'name': instance.name,
+            'last_name': instance.last_name,
+            'position': instance.position,
+            'info': instance.info,
+            'photo': instance.photo.url if instance.photo else '',
+            'area': area.name if area else '',
+            'role': instance.role.name if instance.role else None
         }

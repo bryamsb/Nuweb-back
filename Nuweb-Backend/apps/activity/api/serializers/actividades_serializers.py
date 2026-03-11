@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from apps.activity.models import Evento, Calendario
+from apps.activity.models import Evento, EventInstance as Calendario
 from apps.socialnetwork.models import RedSocial
 
 
