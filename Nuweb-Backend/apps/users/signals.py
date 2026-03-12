@@ -40,7 +40,7 @@ def create_member_for_user(sender, instance, created, **kwargs):
 
         )
 
-        member.full_clean()   # <-- aquí explota si es inválido
+        member.full_clean()   # <-- aquï¿½ explota si es invï¿½lido
 
         member.save()
 
