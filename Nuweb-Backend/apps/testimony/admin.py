@@ -1,10 +1,12 @@
 from django.contrib import admin
+from apps.testimony.models import Testimony
 
-from apps.testimony.models import *
 
-# Register your models here.
 @admin.register(Testimony)
 class TestimonioAdmin(admin.ModelAdmin):
-    list_display = ('id', 'nombre', 'area', 'periodo', 'grado')
-    search_fields = ('nombre', 'testimonio', 'periodo', 'grado')
-    list_filter = ('area', 'grado', 'periodo')
+
+    list_display = ('id', 'name', 'area', 'period', 'degree')
+
+    search_fields = ('name', 'testimony', 'period', 'degree')
+
+    list_filter = ('area', 'degree', 'period')

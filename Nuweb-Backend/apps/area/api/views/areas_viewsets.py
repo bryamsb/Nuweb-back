@@ -14,10 +14,12 @@ from rest_framework.response import Response
 from rest_framework import status
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
+from rest_framework.permissions import AllowAny
 
 
 # Vista de todas las Areas
 class AreaViewSet(BaseViewSet):
+    
     serializer_class = AreaSerializer
     model = Area
 
@@ -213,7 +215,7 @@ class MemberViewSet(BaseViewSet):
         )
 
 class AreaDetailByNameView(APIView):
-
+    permission_classes = [AllowAny]
     def get(self, request):
 
         name = request.GET.get('name')

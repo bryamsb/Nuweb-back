@@ -19,7 +19,8 @@ class ProyectoSerializer(serializers.ModelSerializer):
             "fecha_culminacion": instance.fecha_culminacion,
             "imagen": instance.imagen,
             "periodo": instance.periodo,
-            "area": instance.area.nombre if instance.area else None,
+            "area": instance.area.name if instance.area else None,  # .name no .nombre
+
         }
 
 

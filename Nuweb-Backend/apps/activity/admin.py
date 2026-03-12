@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Evento, Calendario
+from .models import Evento, EventInstance
 
 
 @admin.register(Evento)
@@ -32,8 +32,8 @@ class EventoAdmin(admin.ModelAdmin):
     )
 
 
-@admin.register(Calendario)
-class CalendarioAdmin(admin.ModelAdmin):
+@admin.register(EventInstance)
+class EventInstanceAdmin(admin.ModelAdmin):
     list_display = ['evento', 'fecha_inicio', 'fecha_fin', 'ubicacion', 'es_virtual', 'link_reunion']
     list_filter = ['es_virtual', 'fecha_inicio']
     search_fields = ['evento__nombre', 'ubicacion']

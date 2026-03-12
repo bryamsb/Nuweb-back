@@ -7,8 +7,7 @@ from rest_framework.routers import DefaultRouter
 
 from apps.core.views.logout_view import LogoutAPIView
 from apps.core.views.refresh_token_view import RefreshTokenAPIView
-from apps.testimony.api.views.testimony_viewsets import TestimonyAPIView, TestimonioViewSet
-
+from apps.testimony.api.views.testimony_viewsets import TestimonyViewSet
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 
@@ -29,8 +28,7 @@ schema_view = get_schema_view(
 
 # Router para ViewSets (compatibilidad con repo)
 router = DefaultRouter()
-router.register(r'testimonios', TestimonioViewSet, basename='testimonios')
-
+router.register(r'testimonios', TestimonyViewSet, basename='testimonios')
 
 urlpatterns = [
 
@@ -45,14 +43,14 @@ urlpatterns = [
     # APIs
     path('', include(router.urls)),  # añadido del repo (ViewSets)
 
-    path('contactanos/', include('apps.contactus.api.routers')),
+    # path('contactanos/', include('apps.contactus.api.routers')),
     path('area/', include('apps.area.api.routers')),
     path('activity/', include('apps.activity.api.routers')),
     path('proyects/', include('apps.proyects.api.routers')),  # añadido del repo
 
     # Testimony API (tu lógica)
-    path('testimony/', TestimonyAPIView.as_view(), name='buscar_testimonios'),
-    path('testimony/<int:pk>/', TestimonyAPIView.as_view(), name='detalle_testimonio'),
+    # path('testimony/', TestimonyAPIView.as_view(), name='buscar_testimonios'),
+    # path('testimony/<int:pk>/', TestimonyAPIView.as_view(), name='detalle_testimonio'),
 
     # Users
     path('users/', include('apps.users.api.routers')),
