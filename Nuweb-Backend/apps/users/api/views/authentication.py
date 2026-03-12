@@ -1,8 +1,8 @@
 from django.contrib.auth import authenticate, get_user_model
 
-from django.contrib.auth import authenticate
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
+
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -15,62 +15,88 @@ from apps.users.api.serializers.users_serializers import UserSerializer, LoginSe
 
 # Vista de registro de usuario
 class RegisterUserAPIView(APIView):
-    permission_classes = [AllowAny]
-    #permission_classes = [RolePermission]
+
+    # mantenemos tu lógica de seguridad
+    permission_classes = [RolePermission]
 
     @swagger_auto_schema(
         request_body=UserSerializer,
         responses={
-            201: openapi.Response('Usuario creado exitosamente'),
-            400: openapi.Response('Error de validación')
+            201: openapi.Response('User created successfully'),
+            400: openapi.Response('Validation error')
         }
     )
     def post(self, request, *args, **kwargs):
-        serializer = UserSerializer(data=request.data, context={'request': request})
+
+        serializer = UserSerializer(
+            data=request.data,
+            context={'request': request}  # mejora del repo
+        )
+
         if serializer.is_valid():
             user = serializer.save()
-            return Response({'message': 'User registered successfully'}, status=status.HTTP_201_CREATED)
+
+            return Response(
+                {'message': 'User registered successfully'},
+                status=status.HTTP_201_CREATED
+            )
+
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 User = get_user_model()
 
+
 # Vista de login con JWT
 class LoginAPIView(APIView):
+
     permission_classes = [AllowAny]
 
     @swagger_auto_schema(
         request_body=LoginSerializer,
         responses={
-            200: openapi.Response('Login exitoso'),
-            400: openapi.Response('Credenciales inválidas')
+            200: openapi.Response('Login successful'),
+            400: openapi.Response('Invalid credentials')
         }
     )
     def post(self, request, *args, **kwargs):
+
         serializer = LoginSerializer(data=request.data)
+
         if serializer.is_valid():
-            username = serializer.validated_data['username']
-            password = serializer.validated_data['password']
-            user = authenticate(username=username, password=password)
+
+            user = authenticate(
+                username=serializer.validated_data['username'],
+                password=serializer.validated_data['password']
+            )
+
             if user:
-                user = User.objects.get(id=user.id)
+
                 refresh = RefreshToken.for_user(user)
+
+                # obtener member asociado si existe
+                member = getattr(user, 'member', None)
+
                 return Response({
+
                     'refresh': str(refresh),
                     'access': str(refresh.access_token),
+
                     'user': user.username,
                     'role': user.role or 'no-role',
+
+                    # datos del member
+                    'position': member.position if member else None,
+                    'name': member.name if member else None,
+                    'last_name': member.last_name if member else None,
+                    'info': member.info if member else None,
+                    'photo': member.photo or '' if member else '',
+
                 })
-            # Indicar si el error es por usuario o contraseña
-            try:
-                User.objects.get(username=username)
-                return Response({
-                    'field': 'password',
-                    'detail': 'Contraseña incorrecta.'
-                }, status=400)
-            except User.DoesNotExist:
-                return Response({
-                    'field': 'username',
-                    'detail': 'Usuario no encontrado.'
-                }, status=400)
-        return Response(serializer.errors, status=400)
+
+            return Response(
+                {'detail': 'Invalid credentials'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

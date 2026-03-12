@@ -3,7 +3,7 @@ from django.db import transaction
 
 from apps.core.viewsets.core_viewsets import BaseViewSet
 from apps.activity.api.serializers.actividades_serializers import CalendarioSerializer
-from apps.activity.models import Calendario, Evento
+from apps.activity.models import EventInstance as Calendario, Evento
 
 
 class CalendarioViewSet(BaseViewSet):

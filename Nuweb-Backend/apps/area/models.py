@@ -1,77 +1,105 @@
 from django.db import models
-
 from apps.core.models.AuditableModel import AuditableModel
+from django.conf import settings
 
 
-class Area(models.Model):
-    ESTADO_CHOICES = [
-        ('Activa', 'Activa'),
-        ('Inactiva', 'Inactiva'),
+class Area(AuditableModel):
+
+    STATUS_CHOICES = [
+        ('active', 'Active'),
+        ('inactive', 'Inactive'),
     ]
-    nombre = models.CharField(max_length=100, unique=True)
-    objetivos = models.TextField()
-    estado = models.CharField(max_length=10, choices=ESTADO_CHOICES, default='Activa')
-    fecha_creacion = models.DateField(auto_now_add=True)
-    imagen = models.URLField(max_length=500, blank=True)
+
+    name = models.CharField(max_length=100, primary_key=True)
+
+    image = models.URLField(null=True, blank=True)
+
+    mission = models.TextField(null=True, blank=True)
+    vision = models.TextField(null=True, blank=True)
+    goal = models.TextField(null=True, blank=True)
+
+    status = models.CharField(
+        max_length=10,
+        choices=STATUS_CHOICES,
+        default='active'
+    )
 
     def save(self, *args, **kwargs):
-        # Solo verificar si es una actualización (cuando el objeto ya tiene pk)
+
         if self.pk:
             try:
                 orig = Area.objects.get(pk=self.pk)
-                if self.nombre != orig.nombre:
+
+                if self.name != orig.name:
                     raise ValueError("No puedes modificar el área asignada.")
+
             except Area.DoesNotExist:
-                pass  # El objeto aún no existe, no hace falta verificar en este caso
+                pass
 
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.nombre
+        return self.name
 
     class Meta:
-        verbose_name = 'Área'
+        verbose_name = 'Area'
+        verbose_name_plural = 'Areas'
 
 
 class Member(AuditableModel):
-    id = models.AutoField(primary_key=True)
-    nombre = models.CharField(max_length=150)
 
-    estado = models.CharField(
-        max_length=50,
-        choices=[
-            ('activo', 'Activo'),
-            ('inactivo', 'Inactivo'),
-            ('suspendido', 'Suspendido'),
-        ],
-        default='activo'
+    POSITION_CHOICES = [
+        ('president', 'President'),
+        ('director', 'Director'),
+        ('subdirector', 'Subdirector'),
+        ('member', 'Member'),
+        ('external', 'External'),
+    ]
+
+    position = models.CharField(
+        max_length=100,
+        choices=POSITION_CHOICES,
+        default='external'
     )
 
-    rol = models.CharField(
-        max_length=50,
-        choices=[
-            ('presidente', 'Presidente'),
-            ('director', 'Director'),
-            ('miembro', 'Miembro'),
-        ],
-        default='miembro'
-    )
+    name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100)
 
-    informacion = models.TextField(null=True, blank=True)
-    foto = models.URLField(null=True, blank=True)
-    fecha_ingreso = models.DateField(auto_now_add=True)  # se guarda automáticamente la fecha de creación
-    ciclo_relativo = models.IntegerField(null=True, blank=True)
+    info = models.CharField(max_length=100, blank=True)
 
-    # Relaciones
+    photo = models.URLField(null=True, blank=True)
+
     area = models.ForeignKey(
         'Area',
-        on_delete=models.CASCADE,
-        related_name='miembros'
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='members'
     )
 
-    class Meta:
-        verbose_name = 'Miembro'
-        verbose_name_plural = 'Miembros'
+    creation_date = models.DateTimeField(auto_now_add=True)
+
+    user_creation_date = models.DateTimeField(null=True, blank=True)
+
+    approved = models.BooleanField(default=False)
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='member',
+        null=True,
+        blank=True
+    )
+
+    def save(self, *args, **kwargs):
+
+        self.full_clean()
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.nombre} ({self.rol})"
+        return f"{self.name} {self.last_name}"
+
+    class Meta:
+        verbose_name = 'Member'
+        verbose_name_plural = 'Members'

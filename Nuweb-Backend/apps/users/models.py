@@ -3,17 +3,19 @@ from django.db import models
 
 
 class CustomUser(AbstractUser):
-    # Definir los roles disponibles en el sistema
+
     ROLE_CHOICES = (
-        ('admin', 'Admin'),
+        ('admin', 'Admin'),  # añadido del repo
+        ('otro', 'Otros'),
         ('proyectos', 'Proyectos'),
         ('academica', 'Academica'),
         ('marketing', 'Marketing'),
         ('gth', 'GTH'),
-        ('relaciones-publicas', 'Relaciones Públicas'),
-        ('logistica-y-finanzas', 'Logistica y finanzas'),
-        ('externo', 'Externo'),
+        ('relaciones-publicas', 'RRPP'),
+        ('logistica-y-finanzas', 'LYF'),
     )
+
+    email = models.EmailField(unique=True)
 
     role = models.CharField(
         max_length=50,
@@ -22,7 +24,6 @@ class CustomUser(AbstractUser):
         null=True
     )
 
-    # Relación many-to-many con grupos y permisos
     groups = models.ManyToManyField(
         Group,
         related_name='customuser_set',
@@ -35,20 +36,41 @@ class CustomUser(AbstractUser):
         blank=True,
     )
 
-    # Mapeo de roles a áreas centralizado
+    position = models.CharField(
+        max_length=100,
+        choices=[
+            ('presidente', 'Presidente'),
+            ('director', 'Director'),
+            ('subdirector', 'Subdirector'),
+            ('miembro', 'Miembro'),
+            ('externo', 'Externo'),
+        ],
+        default='externo'
+    )
+
+    # mapping centralizado
     ROLE_AREA_MAPPING = {
+        'otro': 'Otros',
         'proyectos': 'Proyectos',
-        'academica': 'Académica',
+        'academica': 'Academica',
         'marketing': 'Marketing',
         'gth': 'GTH',
         'relaciones-publicas': 'RRPP',
-        'logistica-y-finanzas': 'LyF',
+        'logistica-y-finanzas': 'LYF',
     }
 
-    def get_area_nombre_by_role(self):
+    def get_area_name_by_role(self):
         """
         Retorna el nombre del área asociada al rol.
         """
         if not self.role:
             return None
+
         return self.ROLE_AREA_MAPPING.get(self.role.lower())
+
+    # Alias para compatibilidad con el repo
+    def get_area_nombre_by_role(self):
+        """
+        Alias para código del repo que usa español.
+        """
+        return self.get_area_name_by_role()

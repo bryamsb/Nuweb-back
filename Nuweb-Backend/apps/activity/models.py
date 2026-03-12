@@ -87,34 +87,26 @@ class Evento(AuditableModel):
         super().save(*args, **kwargs)
 
 
-class Calendario(AuditableModel):
+class EventInstance(AuditableModel):
+    """
+    Mapea a la tabla existente activity_eventinstance de LOCAL.
+    Reemplaza a Calendario del REPO.
+    """
     evento = models.ForeignKey(
         Evento,
         on_delete=models.CASCADE,
-        related_name='calendarios',
+        related_name='calendarios',   # <-- mantén 'calendarios' para no tocar nada más
         verbose_name='Evento'
     )
     fecha_inicio = models.DateTimeField(verbose_name='Fecha y hora de inicio')
     fecha_fin = models.DateTimeField(verbose_name='Fecha y hora de fin')
-    ubicacion = models.CharField(
-        max_length=200,
-        blank=True,
-        null=True,
-        verbose_name='Ubicación'
-    )
-    es_virtual = models.BooleanField(default=False, verbose_name='Es virtual')
-
-    # Nuevo campo: link de reunión
-    link_reunion = models.URLField(
-        blank=True,
-        null=True,
-        validators=[URLValidator()],
-        verbose_name='Link de reunión'
-    )
+    ubicacion = models.CharField(max_length=200, blank=True, null=True)
+    es_virtual = models.BooleanField(default=False)
+    link_reunion = models.URLField(blank=True, null=True)
 
     class Meta:
-        verbose_name = 'Evento en calendario'
-        verbose_name_plural = 'Eventos en calendario'
+        db_table = 'activity_eventinstance'  # <-- apunta a TU tabla
+        verbose_name = 'Instancia de evento'
         ordering = ['fecha_inicio']
 
     def __str__(self):
@@ -122,24 +114,6 @@ class Calendario(AuditableModel):
 
     @property
     def duracion(self):
-        """Calcula la duración del evento en horas"""
         if self.fecha_inicio and self.fecha_fin:
-            diferencia = self.fecha_fin - self.fecha_inicio
-            return diferencia.total_seconds() / 3600
+            return (self.fecha_fin - self.fecha_inicio).total_seconds() / 3600
         return 0
-
-    @property
-    def esta_proximo(self):
-        """Verifica si el evento es en las próximas 48 horas"""
-        if self.fecha_inicio:
-            return (self.fecha_inicio - timezone.now()).total_seconds() <= 172800
-        return False
-
-    def clean(self):
-        from django.core.exceptions import ValidationError
-        if self.fecha_fin and self.fecha_inicio and self.fecha_fin < self.fecha_inicio:
-            raise ValidationError("La fecha/hora de fin no puede ser anterior a la fecha/hora de inicio")
-
-    def save(self, *args, **kwargs):
-        self.clean()
-        super().save(*args, **kwargs)
